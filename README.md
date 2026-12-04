@@ -5,6 +5,13 @@ SiFli SF32LB52 开发板上的专注计时器（番茄钟）。期末大作业�
 **一句话**：在一块没有电池、没有文件系统、单核 RTOS 的板子上，做一个
 时间可信、断电不丢记录的计时产品。
 
+```bash
+git clone https://github.com/lxf-nb/focus-timer.git
+cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
+```
+
+当前版本：`v0.1.0`（框架可编译，主机测试 444 项通过，尚未上板）。
+
 ## 这个项目要回答的三个问题
 
 | 问题 | 做法 | 证据 |
