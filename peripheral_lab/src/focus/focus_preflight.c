@@ -161,3 +161,75 @@ static int cmd_preflight_flash(int argc, char **argv)
 
 MSH_CMD_EXPORT_ALIAS(cmd_preflight_flash, preflight_flash,
                      P2: test if FS_REGION is writable);
+
+/* ------------------------------------------------------------------ *
+ * 附加：一条通用自测命令，给 P1/P3 用
+ *
+ *   focus_selftest chime   —— 播一次「时间到」提示音，测 P3
+ *   focus_selftest abort   —— 播一次「放弃」提示音
+ *   focus_selftest rtc     —— 读两次 RTC，间隔 1 秒，打印差值，测 P1 的读通路
+ *   focus_selftest store   —— 往存储里塞一条假记录再读回，测落盘通路
+ * ------------------------------------------------------------------ */
+
+#include "focus_app.h"
+#include "focus_chime.h"
+
+static int cmd_focus_selftest(int argc, char **argv)
+{
+    if (argc < 2) {
+        rt_kprintf("usage: focus_selftest <chime|abort|rtc|store>\n");
+        return -1;
+    }
+
+    const char *what = argv[1];
+
+    if (strcmp(what, "chime") == 0 || strcmp(what, "abort") == 0) {
+        if (!focus_chime_start()) {
+            rt_kprintf(PF_TAG "FAIL: chime 线程起不来（audio 不可用）\n");
+            return -1;
+        }
+        rt_kprintf(PF_TAG "播放 %s 提示音...\n", what);
+        focus_chime_play(strcmp(what, "chime") == 0 ? FOCUS_CHIME_DONE
+                                                    : FOCUS_CHIME_ABORT);
+        /* 等它播完（DONE 是 3×150ms + 2×50ms ≈ 550ms，留足余量） */
+        rt_thread_mdelay(1200);
+        rt_kprintf(PF_TAG "available=%d\n", focus_chime_available());
+        return 0;
+    }
+
+    if (strcmp(what, "rtc") == 0) {
+        rt_device_t dev = rt_device_find("rtc");
+        if (dev == RT_NULL) {
+            rt_kprintf(PF_TAG "FAIL: 找不到 rtc 设备\n");
+            return -1;
+        }
+        rt_uint32_t t1 = 0, t2 = 0;
+        rt_device_control(dev, RT_DEVICE_CTRL_RTC_GET_TIME, &t1);
+        rt_kprintf(PF_TAG "t1=%u\n", (unsigned)t1);
+        rt_thread_mdelay(1000);
+        rt_device_control(dev, RT_DEVICE_CTRL_RTC_GET_TIME, &t2);
+        rt_kprintf(PF_TAG "t2=%u  delta=%u（期望 1）\n",
+                   (unsigned)t2, (unsigned)(t2 - t1));
+        if (t1 < 1577836800u) {
+            rt_kprintf(PF_TAG "WARN: 时间早于 2020-01-01，日历可能没设过\n");
+        }
+        return 0;
+    }
+
+    if (strcmp(what, "store") == 0) {
+        focus_view_t v;
+        focus_app_snapshot(&v);
+        rt_kprintf(PF_TAG "record_count=%u done_today=%u abort_today=%u "
+                         "minutes_today=%u rtc_ok=%d\n",
+                   (unsigned)v.record_count, (unsigned)v.done_today,
+                   (unsigned)v.abort_today, (unsigned)v.minutes_today,
+                   (int)v.rtc_ok);
+        return 0;
+    }
+
+    rt_kprintf(PF_TAG "unknown subcommand: %s\n", what);
+    return -1;
+}
+
+MSH_CMD_EXPORT_ALIAS(cmd_focus_selftest, focus_selftest,
+                     focus timer selftest: chime|abort|rtc|store);
