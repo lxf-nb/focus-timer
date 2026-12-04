@@ -156,6 +156,23 @@ header 是提交点，它没写完就等于这次写入没发生。
 - [实验方案](实验方案-专注计时器Pro.md) — 架构、数据流、状态机、预研、测试、六周排期
 - [选题对比](选题对比与推荐.md) — 五个方向的评分与取舍
 
+## 上板预研（W1 必做，三个未知数）
+
+固件里已经内置两条 finsh 命令，上板后串口敲即可：
+
+```
+preflight_flash              # P2：FS_REGION 能不能擦写（决定存储路线）
+focus_selftest chime         # P3：提示音正常播
+focus_selftest rtc           # P1：RTC 读通路与走时
+focus_selftest store         # 落盘通路与今日汇总
+```
+
+每项的判据、失败预案、要记录的数据都写在对应的记录模板里：
+
+- [P2 · FS_REGION 可擦写性](docs/preflight-flash.md) — **先做这个**，它最可能推翻设计
+- [P1 · RTC 断电保持](docs/preflight-rtc.md) — 决定记录要不要带时间戳
+- [P3 · 音频通路与阻塞行为](docs/preflight-audio.md) — 决定提示音会不会卡 UI
+
 ## 已知限制
 
 - **断电续计不支持**：板子没有电池，RTC 备份域能否保持未实测（预研 P1）。
