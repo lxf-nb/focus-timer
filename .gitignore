@@ -47,3 +47,7 @@ desktop.ini
 peripheral_lab/tests/_*.exe
 peripheral_lab/tests/*.exe
 peripheral_lab/tests/out/
+
+# ---------------------------------------------------------------- 归档产物
+# git bundle 是交付物本身，不进仓库（会自引用）。
+*.bundle
