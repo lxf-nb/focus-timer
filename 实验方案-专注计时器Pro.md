@@ -628,7 +628,7 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 
 | 周 | 目标（必须达成，否则下周返工） | A 在做什么 | B 在做什么 | Gate |
 | --- | --- | --- | --- | --- |
-| **W1** 立项与预研 | 需求规格 v0.1 定稿；P1/P2/P3 三条预研做完 | P2 flash 写保护实测 | 装环境 + P1 RTC 断电 + P3 音频阻塞 | **G1**：P2 必须确认 flash 能写，否则立刻改存储路线 |
+| **W1** 立项与预研 | 需求规格 v0.1 定稿；P1/P2/P3 三条预研做完 | P2 flash 写保护实测 | ~~装环境~~ 已完成；P1 RTC 断电 + P3 音频阻塞 | **G1**：P2 必须确认 flash 能写，否则立刻改存储路线 |
 | **W2** 纯逻辑与主机测试 | `focus_model` + `focus_store` 写完，主机测试全绿 | 模型 + 存储 + 测试（这是本周全部工作量） | 拿冻结头文件写 `focus_ui`（假数据）+ `focus_chime` + `sdk_stub` 语法检查 | **G2**：T-11 与 T-13 通过；`focus_model.h`/`focus_store.h` 冻结 |
 | **W3** 打通板端闭环 v0.1 | 能选时长、开始、暂停、继续、到时响、确认；记录能写能读 | 交叉编译修错、`focus_store_flash` 上板、写记录联调 | `focus_app` 线程、`focus_ui` 接真数据、`focus_main` 集成 | **G3**：完整闭环跑通 1 次，允许界面丑 |
 | **W4** 补齐与体验 | 手势导航、LOG 页、今日汇总、DONE 态视觉、异常降级 | 异常路径：写失败降级、扇区损坏恢复、边界时长 | UI 打磨、页面状态、视觉一致性 | **G4**：R-01~R-14 全部可演示 |
@@ -637,8 +637,10 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 
 **两人排期的三个关键约束**：
 
-1. **W1 必须两个人一起把环境装好**。这是唯一的硬阻塞——`SIFLI_SDK` 为空、`arm-none-eabi-gcc` 缺失、SCons 未装，
-   一个人装不上另一个人也编不了。装完立刻 `git tag v0.0.1-baseline`，之后所有板端结果都可复现。
+1. ~~**W1 必须两个人一起把环境装好**。这是唯一的硬阻塞——`SIFLI_SDK` 为空、`arm-none-eabi-gcc` 缺失、SCons 未装，
+   一个人装不上另一个人也编不了。~~ **已完成（2026-12-05）**：交叉编译通过，`git tag v0.2.0`。
+   现在 W1 的重点回到「P1/P2/P3 三条预研 + 需求规格定稿」。**队友的机器仍需各自装一遍**，
+   照 `README.md` 的「编译固件」一节走，`build_board.sh` 已把坑封装好。
 2. **W2 是唯一的「不对等周」**：A 满负荷写逻辑，B 在等 A 的头文件。所以 B 在 W2 的活必须是「不需要真模型」的
    （UI 布局用假数据、提示音不依赖模型、sdk_stub 语法检查）。**如果 B 在 W2 闲了，说明分工没切对。**
 3. **W3 之后两人工作量对等**，但 B 的工作更依赖板子。每组只借一块板，**板子默认放在 B 那里**
@@ -648,7 +650,7 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 
 | 日 | 事项 | 谁 |
 | --- | --- | --- |
-| D1 | ① **装环境**（见 §10.1，这是唯一的阻塞项，两人一起做）；② 读 `peripheral_lab/README.md` 与 `docs/pelican-ride.md`；③ 仓库已建好（`https://github.com/lxf-nb/focus-timer`），确认两人都能 clone 与 push；④ 跑通基线固件；⑤ 确认编译命令 `scons --board=sf32lb52-lchspi-ulp -j8` 与烧录方式 | 两人 |
+| D1 | ① ~~装环境~~ **已完成（2026-12-05，交叉编译通过）**，队友机器照 `README.md` 各自装一遍即可；② 读 `peripheral_lab/README.md` 与 `docs/pelican-ride.md`；③ 仓库已建好（`https://github.com/lxf-nb/focus-timer`），确认两人都能 clone 与 push；④ 跑通基线固件并烧录到板子；⑤ 确认烧录方式（用 SDK/CodeKit 的完整下载配置，不要单写 bin） | 两人 |
 | D2 | 做 P2（flash 写入）——**先做这个**，因为它最可能推翻设计 | A |
 | D3 | 做 P1（RTC 断电）、P3（音频阻塞） | B（A 协助看 `drv_rtc.c`） |
 | D4 | 写需求规格 v0.1；画三张图 | A 写 §3 条款，B 画三图 |
@@ -670,22 +672,37 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 | 5 | 长时段误差超 3 秒 | 低 | N-01 不达标 | T-17 实测偏差大 | 先查是否用 tick 差值（应无累积误差）；再查是否有人用 `rt_thread_mdelay` 累加记账 |
 | 6 | 功能太薄，答辩没故事 | 中 | 分数不高 | W4 结束时只能说「就是个计时器」 | 把 §0 的三个技术点做成答辩主线；补 X-03（7 日柱状图）增加视觉证据 |
 | 7 | 开发板只有一块，第 18 周要还 | 确定 | 无法继续调试 | — | W6 前完成全部板端测试；之后只做文档与答辩；提前备份固件与录屏 |
-| 8 | SDK 环境没装好 | **高（已确认）** | 无法编译 | `SIFLI_SDK` 为空、`arm-none-eabi-gcc` 不在 PATH | 见下方「环境现状」——SDK 源码已在 `D:\SiFli-SDK\v2.5.1`，缺的是工具链与 SCons；W1 D1 必须装好 |
+| 8 | SDK 环境没装好 | ~~高（已确认）~~ **已消除** | 无法编译 | — | 2026-12-05 已配置完成并交叉编译通过，见 §10.1。残留风险降为「换机器/换同学电脑要重装」 |
 
-### 10.1 环境现状（已核实，不是猜测）
+### 10.1 环境现状（2026-12-05 已配置完成，交叉编译通过）
 
 | 项 | 状态 | 证据 |
 | --- | --- | --- |
-| SDK 源码 | **已就位** | `D:\SiFli-SDK\v2.5.1\`，含 `set_env.bat`、`version.txt`（内容 `v2.5.1`）、`drivers/`、`rtos/`、`example/` |
-| `SIFLI_SDK` 环境变量 | **未设置** | `echo $SIFLI_SDK` 输出空；`peripheral_lab/project/SConstruct:5` 读它，为空即 `exit()` |
-| 交叉工具链 `arm-none-eabi-gcc` | **未安装** | `which arm-none-eabi-gcc` 返回 1；`tools/build/gcc.py:GetGCCRoot()` 遍历 `PATH` 找不到 `arm-none-eabi-gcc.exe` 就返回 `None` |
-| SCons | **未安装** | `python -c "import SCons"` 抛 `ModuleNotFoundError` |
-| Python | 已装 | `C:\Users\33373\AppData\Local\Programs\Python\Python313\python.exe` |
-| `ENV_ROOT` / `ENV_VER` | **未设置** | `set_env.bat` 里 `if not defined ENV_VER` 会直接报 "Please upgrate env to v1.2.0 or greater" 并 `exit /b 1` |
+| SDK 源码 | **已就位** | `D:\SiFli-SDK\v2.5.1\`，`.version` 内容 `MAJOR=2 / MINOR=5 / REV=1` |
+| SDK 环境管理方式 | **新版 `sdk_env.py` + `uv`** | SDK 已改用 `export.sh` → `uv run tools/sdk_env.py export`；`set_env.bat` 是旧路径，不要再用 |
+| `SIFLI_SDK` | **已可用** | `source /d/SiFli-SDK/v2.5.1/export.sh` 后为 `D:\SiFli-SDK\v2.5.1` |
+| 交叉工具链 | **已安装** | `C:\Users\33373\.sifli\tools\arm-none-eabi-gcc\14.2.1\bin`，`arm-none-eabi-gcc 14.2.Rel1 (14.2.1 20241119)` |
+| SCons | **已安装** | `C:\Users\33373\.sifli\envs\default\<hash>\python\Scripts\scons.exe`，`v4.10.1` |
+| `uv` | 已装 | `C:\Users\33373\.local\bin\uv.exe`，`0.13.0` |
+| 编译结果 | **通过** | `main.bin` 1,538,492 B、`main.elf` 14,786,720 B；7 个 `focus_*.o` 全部生成，`main.map` 中 18 处 `focus_` 符号 |
 
-**结论**：SDK 是「源码在、环境没装」的状态。按 `set_env.bat` 的提示，需要先下载 `https://downloads.sifli.com/tools/env/env_latest.zip` 解压并设置 `ENV_ROOT`/`ENV_VER`，再在 SDK 根目录跑 `set_env.bat gcc`。**这是 W1 D1 唯一的阻塞项**，装不好后面全是空谈。
+**两个必须记住的坑**（`peripheral_lab/tests/build_board.sh` 已封装）：
 
-**备选方案（若环境装不上）**：L1/L2 主机测试用系统 gcc/MinGW 即可跑（`focus_model.c` / `focus_store.c` 不依赖 RTOS），所以 W2 的纯逻辑工作不被阻塞；受阻的只有 L3/L4/L5。这个分层设计本身就是为「环境可能出问题」准备的。
+1. **中文路径**：工作区 `E:\嵌入式期末` 含中文。SDK 的 `tools/build/building.py:3143`
+   用 `open(os.path.join(build_dir,'Kconfig'),'w')` 写文件**不指定编码**，Windows 默认 GBK；
+   而 `kconfiglib` 按 UTF-8 读 → `Malformed utf-8 in 'build_*/Kconfig'`。
+   **解法：`export PYTHONUTF8=1`**。
+2. **参数泄漏**：`source export.sh` 时 `"$@"` 是**调用脚本**的位置参数，
+   会把 `clean` 传进 `sdk_env.py` → `error: unrecognized arguments: clean`。
+   **解法：source 前 `set --` 清空，之后恢复**。
+
+**另一个真实的编译错误**（主机语法检查没抓到，交叉编译才暴露）：
+`focus_store_flash.c` 里 `#include "drv_flash.h"` 排在 `rtthread.h` 之前 →
+`drv_flash.h` 用到 `rt_err_t` 但自己不 include `rtthread.h` → `unknown type name 'rt_err_t'`。
+已把 `rtthread.h` 提到最前并加注释说明原因。
+
+**教训**：`tests/sdk_stub/` 的替身头文件只抄了用得到的声明，没有复现 SDK 头文件之间的
+隐式依赖顺序。**替身能证明「符号用对了」，不能证明「包含顺序对了」**——后者只能靠交叉编译。
 
 ---
 
