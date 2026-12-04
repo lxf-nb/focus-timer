@@ -27,7 +27,7 @@
  */
 #include "focus_chime.h"
 
-#include "lab_audio.h"
+#include "audio_server.h"
 #include "rtthread.h"
 
 #define CHIME_SAMPLE_RATE   16000
@@ -177,7 +177,7 @@ static void play_one(focus_chime_t kind, uint32_t token)
         if (n > CHIME_BLOCK_SAMPLES) {
             n = CHIME_BLOCK_SAMPLES;
         }
-        int wrote = audio_write(client, pcm + offset, n * sizeof(int16_t));
+        int wrote = audio_write(client, (uint8_t *)(pcm + offset), n * sizeof(int16_t));
         if (wrote > 0) {
             offset += (unsigned)wrote / sizeof(int16_t);
             rt_thread_mdelay(1);

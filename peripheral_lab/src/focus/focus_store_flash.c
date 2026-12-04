@@ -10,6 +10,7 @@
 #include <stdio.h>
 
 #include "bf0_hal.h"
+#include "drv_flash.h"
 #include "ptab.h"
 #include "rtthread.h"
 

@@ -30,6 +30,18 @@ CC=/d/vscode/mingw/mingw64/bin/gcc.exe ./run_host_tests.sh
 
 预期输出：`focus_model_test` 188 项检查、`focus_store_test` 256 项检查，全部通过。
 
+### 检查板端源文件能不能编过（不需要交叉工具链）
+
+```bash
+cd peripheral_lab/tests
+SDK=/d/SiFli-SDK/v2.5.1 ./check_board_sources.sh
+```
+
+用 `tests/sdk_stub/` 里的签名级替身头文件（对照 SDK 真实声明抄写）做
+`-Wall -Wextra -Werror` 的语法与类型检查，LVGL 用 SDK 里的真头文件。
+这**不替代交叉编译**，但能在 SDK 环境装好之前抓出「忘了 include」
+「参数类型不对」这类错误——它已经抓出过 3 个真实的编译错误。
+
 ### 编译固件（需要 SiFli SDK v2.5.1）
 
 ```bash
@@ -62,6 +74,8 @@ peripheral_lab/tests/
   focus_model_test.c      状态机穷举 45 组 + 时间账本 + 格式化
   focus_store_test.c      断电注入 + 环形覆盖 + CRC + 跨日汇总
   run_host_tests.sh       一条命令跑完上面两个
+  check_board_sources.sh  板端源文件的语法/类型检查（用 sdk_stub）
+  sdk_stub/               RT-Thread / audio_server / drv_flash 的签名级替身
 ```
 
 ### 依赖方向（不许反向）

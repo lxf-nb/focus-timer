@@ -31,6 +31,7 @@
 
 #include "focus_chime.h"
 #include "focus_store_flash.h"
+#include "rtdevice.h"
 #include "rtthread.h"
 
 #define FOCUS_THREAD_STACK   3072
