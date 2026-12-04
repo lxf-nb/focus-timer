@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------- 构建产物
+# SCons 会把整个 SDK 的编译中间文件丢在这里，155 MB，绝对不能进仓库。
+# 手册 9.2 要求归档的是「源码 + 烧录配置 + 依赖说明」，不是编译输出。
+project/build_*/
+peripheral_lab/project/build_*/
+build_host/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+*.axf
+*.lst
+*.su
+
+# ---------------------------------------------------------------- 工具链产物
+__pycache__/
+*.pyc
+*.pyo
+.sconsign.dblite
+.config
+config.log
+
+# 注意：project/proj.conf 和 project/rtconfig.py 是人工维护的配置，
+# 必须提交。只有构建目录里自动生成的 rtconfig.h / ptab.h 才忽略。
+peripheral_lab/project/build_*/rtconfig.h
+peripheral_lab/project/build_*/ptab.h
+peripheral_lab/project/build_*/custom_mem_map.h
+
+# ---------------------------------------------------------------- 课程资料
+# 教材 PDF 是课程提供的，不进自己的代码仓库（22 MB）。
+*.pdf
+# 我从 PDF 抽出来的中转文本。
+_*.txt
+
+# ---------------------------------------------------------------- 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------------------------------------------------------------- 主机测试产物
+peripheral_lab/tests/_*.exe
+peripheral_lab/tests/*.exe
+peripheral_lab/tests/out/

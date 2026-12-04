@@ -1,0 +1,132 @@
+# Focus Timer — 嵌入式专注计时器
+
+SiFli SF32LB52 开发板上的专注计时器（番茄钟）。期末大作业项目，题库 P01。
+
+**一句话**：在一块没有电池、没有文件系统、单核 RTOS 的板子上，做一个
+时间可信、断电不丢记录的计时产品。
+
+## 这个项目要回答的三个问题
+
+| 问题 | 做法 | 证据 |
+| --- | --- | --- |
+| 计时准不准 | 绝对时间账本，不做 `remaining -= 100` 的增量记账 | 独立时钟对比 25 分钟，偏差 ≤ ±3 秒 |
+| 断电会怎样 | 双扇区快照 + header 最后写，header 就是提交点 | 对写入流程每个字节位置注入断电，113 个位置零异常 |
+| 播声音卡不卡 | 提示音独立线程，UI 线程只发请求不等结果 | 到时提示音期间界面持续响应触摸 |
+
+## 快速开始
+
+### 只跑逻辑（不需要开发板、不需要 SDK）
+
+```bash
+cd peripheral_lab/tests
+./run_host_tests.sh
+```
+
+Windows 下用 MinGW：
+
+```bash
+CC=/d/vscode/mingw/mingw64/bin/gcc.exe ./run_host_tests.sh
+```
+
+预期输出：`focus_model_test` 188 项检查、`focus_store_test` 256 项检查，全部通过。
+
+### 编译固件（需要 SiFli SDK v2.5.1）
+
+```bash
+# 1. 设置 SDK 环境（每开一个新终端都要做）
+D:\SiFli-SDK\v2.5.1\set_env.bat gcc
+
+# 2. 编译
+cd peripheral_lab/project
+scons --board=sf32lb52-lchspi-ulp -j8
+```
+
+产物在 `project/build_sf32lb52-lchspi-ulp_hcpu/`。
+
+**烧录**：使用 SDK/CodeKit 生成的完整下载配置（含 bootloader、分区表、应用），
+不要只写单个 bin 到猜测的地址。
+
+## 代码结构
+
+```
+peripheral_lab/src/focus/
+  focus_model.h/.c        状态机 + 时间账本（纯 C，无 RTOS/LVGL 依赖）
+  focus_store.h/.c        双扇区快照存储（纯 C，flash 通过后端注入）
+  focus_store_flash.h/.c  存储的板端后端（rt_flash_* → FS_REGION）
+  focus_chime.h/.c        提示音线程（16 kHz PCM，可中途取消）
+  focus_app.h/.c          粘合层：工作线程、落盘、快照
+  focus_ui.h/.c           LVGL 界面（只在 UI 线程调用）
+  focus_main.c            启动入口
+
+peripheral_lab/tests/
+  focus_model_test.c      状态机穷举 45 组 + 时间账本 + 格式化
+  focus_store_test.c      断电注入 + 环形覆盖 + CRC + 跨日汇总
+  run_host_tests.sh       一条命令跑完上面两个
+```
+
+### 依赖方向（不许反向）
+
+```
+focus_ui  →  focus_app  →  focus_model
+                     ↘   focus_store  →  focus_store_flash
+                     ↘   focus_chime
+```
+
+`focus_model` 和 `focus_store` 不 include 任何 RTOS / LVGL 头文件，
+这是它们能在 PC 上编译并穷举测试的前提。
+
+## 设计要点
+
+### 时间账本
+
+```c
+remaining_ms = planned_ms - (accum_ms + (now_ms - start_ms));
+```
+
+- 暂停时 `accum_ms += now - start_ms`，继续时 `start_ms = now`
+- `now_ms` 由调用方注入，模型自己不看时钟 → 测试里可以任意跳跃时间
+- 无符号减法天然处理 `rt_tick` 在 49.7 天处的回绕
+
+### 存储
+
+每个扇区 4 KB，只用前 528 字节：
+
+| 偏移 | 内容 |
+| --- | --- |
+| 0 | header 16 B：magic / version / count / gen / crc32 |
+| 16 | 记录区，最多 32 条 × 16 B |
+
+写入顺序：**擦目标扇区 → 写记录 → 最后写 header**。
+header 是提交点，它没写完就等于这次写入没发生。
+
+`gen`（提交代号）每次落盘 +1，单调递增。不能用「第一条记录的 seq」
+做版本比较——环形覆盖后它会回退，这个 bug 是被断电注入测试抓出来的。
+
+### 线程
+
+| 线程 | 优先级 | 栈 | 职责 |
+| --- | --- | --- | --- |
+| UI（LVGL） | 19 | — | 只操作 LVGL 对象，命令走非阻塞接口 |
+| focus | 20 | 3072 B | 推进时间、判定到时、落盘 |
+| chime | 18 | 4096 B | 送 PCM，播完就睡 |
+
+优先级数字越小越高。chime 比 UI 高，所以它必须主动 `mdelay` 让出，
+不能忙等。落盘在 focus 线程做，因为擦 flash 会关中断几毫秒。
+
+## 文档
+
+- [产品需求规格](产品需求规格-专注计时器Pro.md) — 14 条必达需求 + 5 条拓展 + 非功能指标
+- [实验方案](实验方案-专注计时器Pro.md) — 架构、数据流、状态机、预研、测试、六周排期
+- [选题对比](选题对比与推荐.md) — 五个方向的评分与取舍
+
+## 已知限制
+
+- **断电续计不支持**：板子没有电池，RTC 备份域能否保持未实测（预研 P1）。
+  断电后重开只能看到历史记录，看不到「刚才那个会话还剩多久」。
+- **无中文界面**：SDK 只带 Montserrat 字体，没有中文字库。
+- **归日按 UTC**：不引入时区表，跨日汇总以 UTC 0 点为界。
+- **验证台禁用休眠**：`CONFIG_BSP_USING_PM` 未启用，不宣称低功耗。
+
+## 许可
+
+课程作业，仅供学习参考。

@@ -1,0 +1,8 @@
+from building import *
+import os
+cwd = GetCurrentDir()
+src = Glob('*.c') + Glob('modules/*.c') + Glob('bluetooth/*.c') + Glob('network/*.c') + Glob('focus/*.c')
+# focus 模块的公共头文件也要进 include 路径，供 tests/ 和外部模块引用。
+CPPPATH = [cwd, os.path.join(cwd, 'focus')]
+group = DefineGroup('PeripheralLab', src, depend=['PKG_USING_LITTLEVGL2RTT'], CPPPATH=CPPPATH, LINKFLAGS=["-Wl,--wrap=rt_i2c_transfer", "-Wl,--wrap=hid_send_report_req_ext"])
+Return('group')
