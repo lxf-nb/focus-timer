@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v0.1.0`（框架可编译，主机测试 444 项通过，尚未上板）。
+当前版本：`v0.2.0`（**交叉编译通过**，主机测试 444 项通过，尚未上板）。
 
 ## 这个项目要回答的三个问题
 
@@ -60,7 +60,22 @@ cd peripheral_lab/project
 scons --board=sf32lb52-lchspi-ulp -j8
 ```
 
-产物在 `project/build_sf32lb52-lchspi-ulp_hcpu/`。
+产物在 `project/build_sf32lb52-lchspi-ulp_hcpu/`（`main.bin` 1.5 MB、`main.elf` 14 MB）。
+
+**推荐用一键脚本**，它已经处理了两个必踩的坑：
+
+```bash
+cd peripheral_lab/tests
+./build_board.sh          # 增量编译
+./build_board.sh clean    # 先 clean 再编
+```
+
+手动编译的两个坑（`build_board.sh` 已处理）：
+
+| 现象 | 原因 | 解法 |
+| --- | --- | --- |
+| `Malformed utf-8 in 'build_*/Kconfig'` | SDK 的 `building.py:3143` 用 `open(...,'w')` 写 Kconfig 不指定编码，Windows 默认 GBK；kconfiglib 按 UTF-8 读。工作区路径含中文就必炸 | `export PYTHONUTF8=1` |
+| `sdk_env.py: error: unrecognized arguments: clean` | `source export.sh` 时 `"$@"` 继承调用脚本的位置参数 | source 前 `set --` 清空，之后恢复 |
 
 **烧录**：使用 SDK/CodeKit 生成的完整下载配置（含 bootloader、分区表、应用），
 不要只写单个 bin 到猜测的地址。
@@ -82,6 +97,7 @@ peripheral_lab/tests/
   focus_store_test.c      断电注入 + 环形覆盖 + CRC + 跨日汇总
   run_host_tests.sh       一条命令跑完上面两个
   check_board_sources.sh  板端源文件的语法/类型检查（用 sdk_stub）
+  build_board.sh          一键交叉编译（自动处理中文路径 + 参数隔离）
   sdk_stub/               RT-Thread / audio_server / drv_flash 的签名级替身
 ```
 

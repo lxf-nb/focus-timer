@@ -9,10 +9,13 @@
 
 #include <stdio.h>
 
+/* rtthread.h 必须排在 drv_flash.h 之前：drv_flash.h 用到 rt_err_t，
+ * 而它自己并不 include rtthread.h（板端实测报 unknown type name 'rt_err_t'）。 */
+#include "rtthread.h"
+
 #include "bf0_hal.h"
 #include "drv_flash.h"
 #include "ptab.h"
-#include "rtthread.h"
 
 /* 记录区从 FS_REGION 的头部开始。只用前两个扇区（8 KB）。 */
 #define FOCUS_FLASH_BASE   ((uint32_t)FS_REGION_START_ADDR)
