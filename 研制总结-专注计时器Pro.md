@@ -267,6 +267,7 @@ SDK 只带 Montserrat 12/14/16/18/20/24/28/36，没有中文字库。加中文�
 | 方案设计 | `实验方案-专注计时器Pro.md`（含三张 Mermaid 图） | v0.1 |
 | 测试报告 | `测试报告-专注计时器Pro.md` | v0.1 |
 | 研制总结 | 本文件 | v0.1 |
+| 开发日志 | `开发日志-专注计时器Pro.md` | 按日记录，手册 6.3 要求 |
 | 固件 | `peripheral_lab/project/build_sf32lb52-lchspi-ulp_hcpu/main.bin` | 可编译，**未上板验证** |
 | 预研模板 | `peripheral_lab/docs/preflight-{flash,rtc,audio}.md` | 待填实测数据 |
 | 构建说明 | `README.md` | 含两个环境坑的解法 |

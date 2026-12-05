@@ -722,7 +722,7 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 | 源码 | `peripheral_lab` 完整工程 + 新增 `src/focus/` + `tests/focus_*` + `tests/sdk_stub/` + 四个构建/测试脚本（提示音波形运行时生成，不需要离线 PCM 数组） |
 | Git 历史 | 完整提交历史，`git tag -a v1.0.0`；**不得压成一个提交** |
 | Git bundle | `git bundle create focus.bundle --all` + `git bundle verify` 输出截图 |
-| 文档 | 需求规格、方案设计（三图）、测试报告、研制总结（四份，手册要求） |
+| 文档 | 需求规格、方案设计（三图）、测试报告、研制总结（四份，手册要求）+ 开发日志（手册 6.3） |
 | 固件 | 可烧录 `.bin`/`.elf` + 烧录配置 + **固件清单**（对应提交号、构建配置、SHA256） |
 | 测试证据 | 截图、串口日志、录屏，按 T-xx 编号命名，放 `docs/evidence/` |
 | 构建说明 | SDK 版本、`set_env` 步骤、编译命令、烧录命令 |
