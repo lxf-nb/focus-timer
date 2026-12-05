@@ -37,11 +37,6 @@
 #define CHIME_THREAD_TICK   10
 #define CHIME_DRAIN_MARGIN  200     /* ms，等声音真正放完的余量 */
 
-/* 三种提示音的 PCM 长度（采样数）。 */
-#define TONE_DONE_SAMPLES   (CHIME_SAMPLE_RATE * 6 / 10)   /* 0.6 s */
-#define TONE_ABORT_SAMPLES  (CHIME_SAMPLE_RATE * 4 / 10)   /* 0.4 s */
-#define TONE_TICK_SAMPLES   (CHIME_SAMPLE_RATE / 50)       /* 0.02 s */
-
 static struct rt_mutex s_lock;
 static struct rt_thread s_thread;
 static uint8_t s_stack[CHIME_THREAD_STACK];
@@ -54,83 +49,121 @@ static int s_pending = -1;      /* 待播的 focus_chime_t，-1 表示无 */
 
 /* ---------------------------------------------------------------- 波形 */
 
-/* 运行时生成正弦波。每个音只有几百毫秒、总量不到 1 万采样，
- * 生成开销可以忽略；这样省掉一个 .h 里几千个数字的 PCM 数组，
- * 也省掉离线生成脚本这一环。 */
-static void fill_tone(int16_t *buf, unsigned samples, unsigned freq_hz,
-                      unsigned amplitude, bool fade)
+/* 一段音：freq 为 0 表示静音间隔。 */
+typedef struct {
+    uint16_t freq;
+    uint16_t samples;
+    uint16_t amplitude;
+} tone_seg_t;
+
+/* 三种提示音都用同一张表描述，播放时按段推进。
+ *
+ * 为什么不先拼出一整段 PCM 再播：0.6 s 的 16 kHz 单声道要 19 KB 静态
+ * 缓冲，而这块板子的 RAM 要留给 LVGL。改成每 10 ms 现算 160 个采样，
+ * 缓冲降到 320 B，听感完全一样——三角波是纯算术，算 160 个点的开销
+ * 远小于一次 audio_write。 */
+static const tone_seg_t kDone[] = {
+    { 880,  2400, 6000 }, { 0, 800, 0 },
+    { 1108, 2400, 6000 }, { 0, 800, 0 },
+    { 1318, 2400, 6000 },
+};
+static const tone_seg_t kAbort[] = {
+    { 660, 2400, 5000 }, { 0, 800, 0 },
+    { 440, 2400, 5000 },
+};
+static const tone_seg_t kTick[] = {
+    { 1760, 320, 3000 },
+};
+
+typedef struct {
+    const tone_seg_t *seg;
+    unsigned count;
+    unsigned idx;        /* 当前段 */
+    unsigned pos;        /* 当前段内已生成的采样数 */
+    uint32_t phase;      /* 当前段的相位累加器 */
+} tone_gen_t;
+
+static void tone_begin(tone_gen_t *g, focus_chime_t kind)
 {
-    /* 用定点相位累加，避免每采样一次浮点除法。 */
-    uint32_t phase = 0;
-    uint32_t step = (uint32_t)(((uint64_t)freq_hz << 32) / CHIME_SAMPLE_RATE);
-
-    for (unsigned i = 0; i < samples; i++) {
-        /* 取相位高 8 位做查表索引，256 点正弦表。 */
-        unsigned idx = (unsigned)(phase >> 24) & 0xFFu;
-
-        /* 三角波近似正弦：比真查表省 512 B 常量，听感足够。
-         * 值域 0..255 → 映射到 -amplitude..+amplitude。 */
-        int tri = (idx < 128) ? (int)idx : (256 - (int)idx);
-        int v = (tri * 2 - 128) * (int)amplitude / 128;
-
-        /* 首尾各 20 ms 淡入淡出，避免爆音（扬声器会「啪」一声）。 */
-        if (fade) {
-            unsigned ramp = CHIME_SAMPLE_RATE / 50;   /* 20 ms */
-            if (i < ramp) {
-                v = v * (int)i / (int)ramp;
-            } else if (i + ramp > samples) {
-                v = v * (int)(samples - i) / (int)ramp;
-            }
-        }
-        buf[i] = (int16_t)v;
-        phase += step;
+    switch (kind) {
+    case FOCUS_CHIME_ABORT:
+        g->seg = kAbort;
+        g->count = (unsigned)(sizeof(kAbort) / sizeof(kAbort[0]));
+        break;
+    case FOCUS_CHIME_TICK:
+        g->seg = kTick;
+        g->count = (unsigned)(sizeof(kTick) / sizeof(kTick[0]));
+        break;
+    case FOCUS_CHIME_DONE:
+    default:
+        g->seg = kDone;
+        g->count = (unsigned)(sizeof(kDone) / sizeof(kDone[0]));
+        break;
     }
+    g->idx = 0;
+    g->pos = 0;
+    g->phase = 0;
 }
 
-/* 生成一段提示音。返回采样数，buf 由调用方提供（够长即可）。 */
-static unsigned build_tone(focus_chime_t kind, int16_t *buf, unsigned cap)
+static unsigned tone_total(const tone_gen_t *g)
 {
     unsigned total = 0;
-
-    switch (kind) {
-    case FOCUS_CHIME_DONE: {
-        /* 三声上行：880 / 1108 / 1318 Hz，每声 150 ms，间隔 50 ms 静音。 */
-        static const unsigned freqs[3] = { 880, 1108, 1318 };
-        const unsigned on = CHIME_SAMPLE_RATE * 15 / 100;
-        const unsigned gap = CHIME_SAMPLE_RATE * 5 / 100;
-        for (int k = 0; k < 3 && total + on + gap <= cap; k++) {
-            fill_tone(buf + total, on, freqs[k], 6000, true);
-            total += on;
-            for (unsigned i = 0; i < gap; i++) {
-                buf[total++] = 0;
-            }
-        }
-        break;
-    }
-    case FOCUS_CHIME_ABORT: {
-        /* 两声下行：660 / 440 Hz。 */
-        static const unsigned freqs[2] = { 660, 440 };
-        const unsigned on = CHIME_SAMPLE_RATE * 15 / 100;
-        const unsigned gap = CHIME_SAMPLE_RATE * 5 / 100;
-        for (int k = 0; k < 2 && total + on + gap <= cap; k++) {
-            fill_tone(buf + total, on, freqs[k], 5000, true);
-            total += on;
-            for (unsigned i = 0; i < gap; i++) {
-                buf[total++] = 0;
-            }
-        }
-        break;
-    }
-    case FOCUS_CHIME_TICK:
-    default:
-        total = CHIME_SAMPLE_RATE / 50;
-        if (total > cap) {
-            total = cap;
-        }
-        fill_tone(buf, total, 1760, 3000, true);
-        break;
+    for (unsigned i = 0; i < g->count; i++) {
+        total += g->seg[i].samples;
     }
     return total;
+}
+
+/* 生成最多 want 个采样，返回实际写入数（0 表示整段已放完）。 */
+static unsigned tone_next(tone_gen_t *g, int16_t *buf, unsigned want)
+{
+    unsigned written = 0;
+
+    while (written < want && g->idx < g->count) {
+        const tone_seg_t *s = &g->seg[g->idx];
+
+        if (s->freq == 0) {
+            /* 静音段：直接填 0，不用走相位。 */
+            unsigned n = s->samples - g->pos;
+            if (n > want - written) {
+                n = want - written;
+            }
+            for (unsigned i = 0; i < n; i++) {
+                buf[written++] = 0;
+            }
+            g->pos += n;
+        } else {
+            uint32_t step = (uint32_t)(((uint64_t)s->freq << 32) / CHIME_SAMPLE_RATE);
+            unsigned ramp = CHIME_SAMPLE_RATE / 50;   /* 20 ms 淡入淡出 */
+
+            while (written < want && g->pos < s->samples) {
+                unsigned i = g->pos;
+                /* 取相位高 8 位，三角波近似正弦：比查表省 512 B 常量。 */
+                unsigned idx = (unsigned)(g->phase >> 24) & 0xFFu;
+                int tri = (idx < 128) ? (int)idx : (256 - (int)idx);
+                int v = (tri * 2 - 128) * (int)s->amplitude / 128;
+
+                /* 首尾各 20 ms 渐变，避免扬声器「啪」一声。 */
+                if (i < ramp) {
+                    v = v * (int)i / (int)ramp;
+                } else if (i + ramp > s->samples) {
+                    v = v * (int)(s->samples - i) / (int)ramp;
+                }
+
+                buf[written++] = (int16_t)v;
+                g->phase += step;
+                g->pos++;
+            }
+        }
+
+        if (g->pos >= s->samples) {
+            g->idx++;
+            g->pos = 0;
+            g->phase = 0;
+        }
+    }
+
+    return written;
 }
 
 /* ---------------------------------------------------------------- 播放 */
@@ -146,9 +179,10 @@ static bool still_current(uint32_t token)
 
 static void play_one(focus_chime_t kind, uint32_t token)
 {
-    /* 最长 0.6 s，留够余量。 */
-    static int16_t pcm[TONE_DONE_SAMPLES + 1];
-    unsigned total = build_tone(kind, pcm, TONE_DONE_SAMPLES);
+    tone_gen_t gen;
+    tone_begin(&gen, kind);
+
+    unsigned total = tone_total(&gen);
     if (total == 0) {
         return;
     }
@@ -171,15 +205,29 @@ static void play_one(focus_chime_t kind, uint32_t token)
     int volume = 10;    /* 0..15 */
     audio_server_set_private_volume(AUDIO_TYPE_LOCAL_MUSIC, (uint8_t)volume);
 
-    unsigned offset = 0;
-    while (offset < total && still_current(token)) {
-        unsigned n = total - offset;
-        if (n > CHIME_BLOCK_SAMPLES) {
-            n = CHIME_BLOCK_SAMPLES;
+    /* 现算现发：block 只有 320 B，不用为整段音预留 19 KB。
+     * filled/start 记录 block 里「已生成但还没全写进去」的部分，
+     * 因为 audio_write 可能只吃下一部分。 */
+    int16_t block[CHIME_BLOCK_SAMPLES];
+    unsigned sent = 0;
+    unsigned filled = 0;
+    unsigned start = 0;
+
+    while (sent < total && still_current(token)) {
+        if (start >= filled) {
+            filled = tone_next(&gen, block, CHIME_BLOCK_SAMPLES);
+            start = 0;
+            if (filled == 0) {
+                break;
+            }
         }
-        int wrote = audio_write(client, (uint8_t *)(pcm + offset), n * sizeof(int16_t));
-        if (wrote > 0) {
-            offset += (unsigned)wrote / sizeof(int16_t);
+
+        int wrote = audio_write(client, (uint8_t *)(block + start),
+                                (filled - start) * sizeof(int16_t));
+        unsigned n = (wrote > 0) ? ((unsigned)wrote / sizeof(int16_t)) : 0u;
+        if (n > 0) {
+            start += n;
+            sent += n;
             rt_thread_mdelay(1);
         } else {
             /* 缓冲满：让出 CPU，绝不忙等（chime 优先级比 UI 高）。 */
@@ -188,10 +236,10 @@ static void play_one(focus_chime_t kind, uint32_t token)
     }
 
     /* 收尾：等数据真正放完，否则 audio_close 会把尾巴截掉。 */
-    if (offset > 0) {
+    if (sent > 0) {
         uint32_t drain = 0;
         audio_ioctl(client, AUDIO_IOCTL_FLUSH_TIME_MS, &drain);
-        uint32_t timeline = (offset * 1000u) / CHIME_SAMPLE_RATE;
+        uint32_t timeline = (sent * 1000u) / CHIME_SAMPLE_RATE;
         rt_thread_mdelay((rt_int32_t)(timeline + CHIME_DRAIN_MARGIN));
     }
 
