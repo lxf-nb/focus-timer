@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v0.2.0`（**交叉编译通过**，主机测试 444 项通过，尚未上板）。
+当前版本：`v0.3.1`（交叉编译通过，主机测试 444 项 + 界面渲染 11 个状态通过，**尚未上板**）。
 
 ## 这个项目要回答的三个问题
 
@@ -48,6 +48,22 @@ SDK=/d/SiFli-SDK/v2.5.1 ./check_board_sources.sh
 `-Wall -Wextra -Werror` 的语法与类型检查，LVGL 用 SDK 里的真头文件。
 这**不替代交叉编译**，但能在 SDK 环境装好之前抓出「忘了 include」
 「参数类型不对」这类错误——它已经抓出过 3 个真实的编译错误。
+
+### 在电脑上看界面长什么样（不需要开发板）
+
+```bash
+cd peripheral_lab/tests
+./run_focus_ui.sh          # 输出 PPM 到 build_host/focus_ui/
+./run_focus_ui.sh --png    # 需要 ImageMagick，转成 PNG
+```
+
+用 `src/focus/focus_ui.c` **本体**加 SDK 里真实的 LVGL v9 源码，在主机上
+把每种状态渲染成图片，并断言没有控件跑出 390×450 边界。改完布局先跑这个，
+比烧板子快得多。
+
+它已经抓到过两个真实缺陷：`DONE` 状态没有重播提示音的入口（`focus_app_replay_chime()`
+写了但没接上），以及副标题里的 `·`（U+00B7）在 Montserrat 字体里没有字形、
+显示成方块。**这类问题交叉编译和主机逻辑测试都发现不了，只有真渲染才看得见。**
 
 ### 编译固件（需要 SiFli SDK v2.5.1）
 
@@ -95,7 +111,9 @@ peripheral_lab/src/focus/
 peripheral_lab/tests/
   focus_model_test.c      状态机穷举 45 组 + 时间账本 + 格式化
   focus_store_test.c      断电注入 + 环形覆盖 + CRC + 跨日汇总
-  run_host_tests.sh       一条命令跑完上面两个
+  focus_ui_test.c         主机渲染 11 个界面状态 + 越界断言
+  run_host_tests.sh       一条命令跑完上面两个逻辑测试
+  run_focus_ui.sh         主机渲染界面，输出 PPM 预览
   check_board_sources.sh  板端源文件的语法/类型检查（用 sdk_stub）
   build_board.sh          一键交叉编译（自动处理中文路径 + 参数隔离）
   sdk_stub/               RT-Thread / audio_server / drv_flash 的签名级替身
