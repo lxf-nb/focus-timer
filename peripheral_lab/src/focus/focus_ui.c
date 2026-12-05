@@ -39,7 +39,8 @@ static lv_obj_t *s_state;         /* 状态文字 */
 static lv_obj_t *s_hint;          /* 副标题 / 汇总 */
 static lv_obj_t *s_btn_main;      /* START / PAUSE / RESUME / CONFIRM */
 static lv_obj_t *s_btn_main_lbl;
-static lv_obj_t *s_btn_sub;       /* 放弃 */
+static lv_obj_t *s_btn_sub;       /* 放弃 / 再响一次 */
+static lv_obj_t *s_btn_sub_lbl;
 static lv_obj_t *s_btn_minus;
 static lv_obj_t *s_btn_plus;
 static lv_obj_t *s_mask;          /* 放弃确认遮罩 */
@@ -128,10 +129,16 @@ static void on_main(lv_event_t *e)
     s_dirty = true;
 }
 
-static void on_abort(lv_event_t *e)
+/* 次按钮在 DONE 时变成「再响一次」：用户可能正戴着耳机没听见，
+ * 或者想再确认一下提示音本身是好的。其它状态下它是「放弃」。 */
+static void on_sub(lv_event_t *e)
 {
     (void)e;
-    focus_app_cmd(FOCUS_CMD_STOP);
+    if (s_last.state == FOCUS_DONE) {
+        focus_app_replay_chime();
+    } else {
+        focus_app_cmd(FOCUS_CMD_STOP);
+    }
     s_dirty = true;
 }
 
@@ -229,9 +236,15 @@ static void refresh(lv_timer_t *timer)
         bool confirm = (v->state == FOCUS_CONFIRM_ABORT);
 
         enable(s_btn_main, ready || active || done);
-        enable(s_btn_sub, active);
+        enable(s_btn_sub, active || done);
         enable(s_btn_minus, ready && v->planned_min > FOCUS_MIN_MINUTES);
         enable(s_btn_plus, ready && v->planned_min < FOCUS_MAX_MINUTES);
+
+        /* 次按钮的语义随状态变：运行中/暂停时是「放弃」，
+         * 时间到之后是「再响一次」（用户可能没听见）。 */
+        set_text(s_btn_sub_lbl, done ? "REPLAY SOUND" : "GIVE UP");
+        lv_obj_set_style_text_color(s_btn_sub_lbl,
+                                    lv_color_hex(done ? C_TEXT : C_RED), 0);
 
         /* 主按钮颜色随状态变：可点时高亮，DONE 时用蓝色。 */
         uint32_t c = done ? C_BLUE : (active ? C_AMBER : C_GREEN);
@@ -249,14 +262,14 @@ static void refresh(lv_timer_t *timer)
     /* 副标题：READY 显示设定，其他显示今日汇总。 */
     char hint[64];
     if (v->state == FOCUS_READY) {
-        snprintf(hint, sizeof(hint), "%u min  ·  today %u done / %u min",
+        snprintf(hint, sizeof(hint), "%u min  |  today %u done / %u min",
                  (unsigned)v->planned_min, (unsigned)v->done_today,
                  (unsigned)v->minutes_today);
     } else if (v->state == FOCUS_DONE) {
         snprintf(hint, sizeof(hint), "%u min session complete",
                  (unsigned)v->planned_min);
     } else {
-        snprintf(hint, sizeof(hint), "elapsed %u:%02u  ·  today %u done",
+        snprintf(hint, sizeof(hint), "elapsed %u:%02u  |  today %u done",
                  (unsigned)(v->elapsed_ms / 60000u),
                  (unsigned)((v->elapsed_ms / 1000u) % 60u),
                  (unsigned)v->done_today);
@@ -305,10 +318,10 @@ void focus_ui_create(void)
     s_btn_main_lbl = lv_obj_get_child(s_btn_main, 0);
 
     /* 次按钮：放弃。 */
-    s_btn_sub = button(s_root, "GIVE UP", 240, 44, C_PANEL, on_abort);
+    s_btn_sub = button(s_root, "GIVE UP", 240, 44, C_PANEL, on_sub);
     lv_obj_set_pos(s_btn_sub, 75, 354);
-    lv_obj_set_style_text_color(lv_obj_get_child(s_btn_sub, 0),
-                                lv_color_hex(C_RED), 0);
+    s_btn_sub_lbl = lv_obj_get_child(s_btn_sub, 0);
+    lv_obj_set_style_text_color(s_btn_sub_lbl, lv_color_hex(C_RED), 0);
 
     /* 放弃确认遮罩：盖住整屏，点不到底下的按钮。 */
     s_mask = box(s_root, 390, 450, 0x000000, 0);
@@ -361,7 +374,7 @@ void focus_ui_destroy(void)
         s_root = NULL;
     }
     s_time = s_state = s_hint = NULL;
-    s_btn_main = s_btn_main_lbl = s_btn_sub = NULL;
+    s_btn_main = s_btn_main_lbl = s_btn_sub = s_btn_sub_lbl = NULL;
     s_btn_minus = s_btn_plus = s_mask = s_mask_lbl = NULL;
     s_last_state = FOCUS_STATE_COUNT;
 }

@@ -51,3 +51,6 @@ peripheral_lab/tests/out/
 # ---------------------------------------------------------------- 归档产物
 # git bundle 是交付物本身，不进仓库（会自引用）。
 *.bundle
+
+# 主机渲染产物
+peripheral_lab/tests/build_host/
