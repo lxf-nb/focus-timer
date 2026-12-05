@@ -85,7 +85,7 @@ graph TB
 | `focus_app` | `focus_store` | 记录 | `focus_rec_t`（20 B，见 §4.2） | 每次会话结束 1 次 | 同步调用（在工作线程内，不在 UI 线程） |
 | `focus_store` | flash | 扇区快照 | 4 KB / 扇区，2 个扇区 | 每次记录 1 次 | 同步 |
 
-**为什么 `focus_model.c` 不依赖 RT-Thread 和 LVGL**：这是全项目最重要的一条设计决策。它让状态机和时间账本可以在 PC 上用 gcc 编译、用 `assert` 跑 25 组状态迁移，而不需要上板。手册 7.1 说「主机单元测试适合状态机」——这条就是把那句话落到实处。
+**为什么 `focus_model.c` 不依赖 RT-Thread 和 LVGL**：这是全项目最重要的一条设计决策。它让状态机和时间账本可以在 PC 上用 gcc 编译、用 `assert` 跑 45 组状态迁移（5 状态 × 9 命令），而不需要上板。手册 7.1 说「主机单元测试适合状态机」——这条就是把那句话落到实处。
 
 ### 2.2 数据流图（交付图 2）
 
@@ -405,22 +405,29 @@ peripheral_lab/
 │   │   ├── focus_store.c        # 双扇区快照 + 后端适配
 │   │   ├── focus_store.h
 │   │   ├── focus_store_flash.c  # 板端后端（erase/program/read → SDK 接口）
-│   │   ├── focus_chime.c        # 提示音线程
+│   │   ├── focus_chime.c        # 提示音线程（波形运行时生成，无 PCM 数组）
 │   │   ├── focus_chime.h
-│   │   ├── focus_chime_pcm.h    # 离线生成的 PCM 数组
 │   │   ├── focus_app.c          # 工作线程 + 快照发布 + 编排
 │   │   ├── focus_app.h
 │   │   ├── focus_ui.c           # LVGL 页面
-│   │   └── focus_ui.h
+│   │   ├── focus_ui.h
+│   │   ├── focus_main.c         # 启动/关闭/显隐入口
+│   │   ├── focus_main.h
+│   │   ├── focus_preflight.c    # preflight_flash / focus_selftest 调试命令
+│   │   └── ...（头文件同上，共 14 个）
 │   ├── SConscript               # 加一行 Glob('focus/*.c')
 │   └── ...（既有文件不动）
 ├── tests/
-│   ├── focus_model_test.c       # 主机：状态机 25 组迁移 + 时间账本
+│   ├── focus_model_test.c       # 主机：状态迁移穷举 45 组 + 时间账本
 │   ├── focus_store_test.c       # 主机：RAM 后端 + 逐字节断电注入
-│   ├── focus_fmt_test.c         # 主机：mm:ss 格式化边界
-│   └── focus_ui_preview.py      # 可选：主机渲染预览图
-└── tools/
-    └── generate_chime.py        # 生成 focus_chime_pcm.h
+│   ├── focus_ui_test.c          # 主机：真 LVGL 渲染 11 个状态 + 越界断言
+│   ├── sdk_stub/                # 6 个替身头文件，让板端代码在主机上过语法检查
+│   ├── run_host_tests.sh        # L1/L2 一键回归
+│   ├── run_focus_ui.sh          # L3 界面渲染（--png 出图）
+│   ├── check_board_sources.sh   # 不需要交叉工具链的语法检查
+│   └── build_board.sh           # 一键交叉编译（含两个环境坑的解法）
+└── docs/
+    └── preflight-{flash,rtc,audio}.md   # 三条预研的记录模板
 ```
 
 ### 6.2 分工
@@ -543,13 +550,13 @@ B 的提交集中在 `src/focus/focus_ui*`、`focus_chime*`、`focus_app*`、`fo
 
 | 层 | 测什么 | 在哪跑 | 覆盖用例 |
 | --- | --- | --- | --- |
-| L1 独立逻辑 | 状态机 25 组迁移、时间账本、mm:ss 格式化、CRC | PC `gcc` | T-10, T-11, T-15, T-18 |
+| L1 独立逻辑 | 状态机 45 组迁移、时间账本、mm:ss 格式化、CRC | PC `gcc` | T-10, T-11, T-15, T-18 |
 | L2 模块接口 | 存储追加/覆盖/断电恢复；后端契约 | PC `gcc` + RAM 后端 | T-12, T-13 |
 | L3 编译验证 | 目标接口是否存在、类型是否匹配 | SDK 交叉编译 | 全部 |
 | L4 板端功能 | 触摸、显示、声音、flash、RTC | 板子 | T-01~T-09, T-14, T-16 |
 | L5 整机闭环 | 25 分钟真实会话 × 5 次；断电 × 10 次 | 板子 | T-17 |
 
-**L1/L2 的价值**：它们不需要板子，可以在借板前的两周里就跑起来，而且能覆盖「25 组状态迁移」这种手工点不出来的组合。
+**L1/L2 的价值**：它们不需要板子，可以在借板前的两周里就跑起来，而且能覆盖「45 组状态迁移」这种手工点不出来的组合。
 
 ### 8.2 用例表（测试报告直接用这张表）
 
@@ -565,7 +572,7 @@ B 的提交集中在 `src/focus/focus_ui*`、`focus_chime*`、`focus_app*`、`fo
 | T-08 | R-07 | DONE | CONFIRM | 回 READY，汇总 +1 次 +25 分钟，LOG 多一条 | L4 | 未执行 |
 | T-09 | R-08 | RUNNING | STOP → NO；再 STOP → YES | NO 后按原节奏继续；YES 后回 READY 且不计完成 | L4 | 未执行 |
 | T-10 | R-09 | DONE | 尝试 START | 按钮置灰，无响应；LOG 仍只有一条 | L1+L4 | 未执行 |
-| T-11 | R-10 | 各状态 | 穷举 5 状态 × 5 按钮 = 25 组 | 非法组合返回 `-EBUSY` 且字段不变；无崩溃 | L1 | 未执行 |
+| T-11 | R-10 | 各状态 | 穷举 5 状态 × 9 命令 = 45 组 | 非法组合返回 `-EBUSY` 且字段不变；无崩溃 | L1 | 未执行 |
 | T-12 | R-11 | 已有 32 条 | 写第 33 条 | 最旧一条被覆盖，其余顺序不变 | L2 | 未执行 |
 | T-13 | R-11 | 写入过程中 | 在写流程的**每一个字节位置**注入断电，共 N 次 | 每次重启后记录集 = 旧快照或新快照，无半条、无 CRC 错条目 | L2 | 未执行 |
 | T-14 | R-12 | 已有 3 条 | 断电 10 秒 → 上电，重复 10 次 | 记录与汇总始终一致 | L4 | 未执行 |
@@ -712,7 +719,7 @@ for (int cut = 0; cut < total_bytes_of_one_write; cut++) {
 
 | 类别 | 具体内容 |
 | --- | --- |
-| 源码 | `peripheral_lab` 完整工程 + 新增 `src/focus/` + `tests/focus_*` + `tools/generate_chime.py` |
+| 源码 | `peripheral_lab` 完整工程 + 新增 `src/focus/` + `tests/focus_*` + `tests/sdk_stub/` + 四个构建/测试脚本（提示音波形运行时生成，不需要离线 PCM 数组） |
 | Git 历史 | 完整提交历史，`git tag -a v1.0.0`；**不得压成一个提交** |
 | Git bundle | `git bundle create focus.bundle --all` + `git bundle verify` 输出截图 |
 | 文档 | 需求规格、方案设计（三图）、测试报告、研制总结（四份，手册要求） |
