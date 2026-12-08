@@ -7,7 +7,7 @@
 | 目标平台 | 黄山派 SF32LB52 / `sf32lb52-lchspi-ulp` / 390×450 AMOLED |
 | 软件基线 | SiFli SDK v2.5.1、RT-Thread、LVGL v9.4.0 |
 | 代码仓库 | <https://github.com/lxf-nb/focus-timer> |
-| 团队规模 | 2 人 |
+| 团队规模 | 1 人（独立完成） |
 | 文档版本 | v0.1（2026-12） |
 
 > 本文回答四个问题：**做成了什么、为什么这样做、哪里没做成、谁做了什么**。
@@ -192,39 +192,30 @@ SDK 只带 Montserrat 12/14/16/18/20/24/28/36，没有中文字库。加中文�
 1. **中文路径导致 Kconfig 编码错误**：`building.py` 用 `open(..., 'w')` 不指定 encoding，Windows 默认 GBK；而 `kconfiglib` 默认按 UTF-8 读。解法是 `export PYTHONUTF8=1`。
 2. **`source export.sh` 时参数泄漏**：脚本内部用 `"$@"` 解析自己的参数，被 source 时 `"$@"` 是调用者的参数。解法是 source 前保存并清空、source 后恢复。
 
-两个坑都固化进了 `tests/build_board.sh`，队友不用再踩一遍。
+两个坑都固化进了 `tests/build_board.sh`，换机器或重装环境时不用再踩一遍。
 
 ---
 
 ## 6. 个人贡献
 
-> 手册 6.3：团队成员应能指出本人工作的具体证据，分工变化及时更新。
+> 手册 6.3：应能指出本人工作的具体证据，分工变化及时更新。
 
-### 6.1 A（正确性方向）
-
-| 项 | 内容 |
-| --- | --- |
-| 负责代码 | `src/focus/focus_model.{h,c}`、`src/focus/focus_store.{h,c}`、`src/focus/focus_store_flash.{h,c}` |
-| 负责测试 | `tests/focus_model_test.c`（188 断言）、`tests/focus_store_test.c`（256 断言） |
-| 负责文档 | 需求规格 §3 必达条款、测试报告 §L1/L2、研制总结 §3.1/§3.2 |
-| 负责预研 | P2（flash 写保护） |
-| 关联提交 | `3c5aadd`、`a389881`、`b8de0ae`、`d716ae8`（提示音重构中涉及 model 的部分） |
-| 可现场演示 | 把 `focus_model_test.c` 的 45 组穷举表打开，现场加一个状态、改一行期望，看测试如何失败 |
-
-### 6.2 B（体验与集成方向）
+**本项目由 1 人独立完成**，全部 8 个模块、三条预研、四层测试、五份文档均由本人承担。下表把全部工作按「代码 / 测试 / 文档 / 预研」四类归拢，每类都能对应到 `git log` 的具体提交。
 
 | 项 | 内容 |
 | --- | --- |
-| 负责代码 | `src/focus/focus_ui.{h,c}`、`focus_chime.{h,c}`、`focus_app.{h,c}`、`focus_main.{h,c}`、`main.c` 集成、`focus_preflight.c` |
-| 负责测试 | `tests/focus_ui_test.c`、`tests/run_focus_ui.sh`、`tests/sdk_stub/`、`check_board_sources.sh`、`build_board.sh` |
-| 负责文档 | 方案设计三图、测试报告 §L3~L5、答辩材料、研制总结 §3.3 |
-| 负责预研 | P1（RTC 断电）、P3（音频阻塞） |
-| 关联提交 | `f36959e`、`36fbc2c`、`81c9d07`、`d09ed4f`、`21e255d`、`cafbc4f` |
-| 可现场演示 | 跑 `./run_focus_ui.sh --png`，现场改一个颜色常量，看 11 张截图里哪几张变了 |
+| 负责代码 | `src/focus/` 全部 8 个模块：`focus_model`、`focus_store`、`focus_store_flash`、`focus_chime`、`focus_app`、`focus_ui`、`focus_main`、`focus_preflight` |
+| 负责测试 | `tests/focus_model_test.c`（188 断言）、`tests/focus_store_test.c`（256 断言）、`tests/focus_ui_test.c`（11 状态）、`tests/sdk_stub/`（6 个头文件）、`run_host_tests.sh`、`run_focus_ui.sh`、`check_board_sources.sh`、`build_board.sh` |
+| 负责文档 | 需求规格、方案设计三图、测试报告、研制总结、开发日志（全部五份） |
+| 负责预研 | P1（RTC 断电）、P2（flash 写保护）、P3（音频阻塞）三条 |
+| 关联提交 | `3c5aadd`（框架）→ `a389881`/`b8de0ae`（编译修错）→ `d09ed4f`/`21e255d`/`cafbc4f`（预研命令）→ `f36959e`（集成）→ `36fbc2c`/`81c9d07`（界面渲染）→ `d716ae8`（内存修复）→ `5919f23`/`35b0a7a`（文档） |
 
-### 6.3 为什么这样切
+**可现场演示的两处**：
 
-**A 的三个文件不 include 任何 RTOS/LVGL 头文件，B 的三个文件全依赖 RTOS。** 两人之间只有一个方向：B 调 A 的接口，A 不需要知道 B 存在。W2 结束时 `focus_model.h` 与 `focus_store.h` 冻结，之后并行不阻塞。
+- 打开 `tests/focus_model_test.c` 的 45 组穷举表，现场加一个状态、改一行期望，看测试如何失败——证明逻辑是穷举验证过的，不是挑几个例子。
+- 跑 `./run_focus_ui.sh --png`，现场改一个颜色常量，看 11 张截图里哪几张变了——证明界面是真 LVGL 渲染出来的，不是拼图。
+
+**一人做，为什么还保留「纯逻辑 / 板端体验」这条切面**：`focus_model.c` 与 `focus_store.c` **不 include 任何 RTOS/LVGL 头文件**，时间由调用方注入。这不是为了分工，而是为了让核心逻辑能在没有开发板时靠主机测试推进——本项目的实际开发正是这么走过来的（板子没接，靠 444 条主机断言 + 11 个界面状态把逻辑和界面都验了）。答辩时说：**先让核心逻辑不依赖硬件，才不会因为硬件不到位而停工**。
 
 ---
 
