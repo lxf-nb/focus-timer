@@ -3,6 +3,22 @@
 > 状态：**待上板执行**（固件已就绪，命令已编进 `main.bin`）
 > 目的：确认 `0x129A0000` 起的 4 MB 空闲分区能否被应用直接擦写。这条决定存储方案走 A 还是 B。
 
+## 0. 执行前置（勾完再测）
+
+- [ ] 固件已烧（`peripheral_lab/tests/build_board.sh`，**完整下载配置**，分区表一起下）
+- [ ] 串口 1000000 进 finsh，敲 `help` 能看到 `preflight_flash`
+- [ ] 已知风险：若分区表与预期不符，第 1 步就返回 `FAIL: 0x129A0000 不在 NOR flash 映射内`，先查分区表再加代码
+
+**期望的关键输出（逐字对照）**：
+```
+[preflight] OK: 句柄 0x...
+[preflight] 擦除返回 0（RT_EOK=0），耗时 __ ms
+[preflight] 写入返回 20（期望 20），耗时 __ ms
+[preflight] 读回 20 B: 46 4F 43 55 53 50 32 00 01 12 9A 00 00 DE AD BE EF 5A A5 3C
+[preflight] OK: 读回一致
+[preflight] ===== 结论：路线 A 成立，可直接用 rt_flash_* =====
+```
+
 ## 怎么跑
 
 1. 编译并烧录（用 SDK/CodeKit 的完整下载配置，不要单写 bin）：
@@ -59,7 +75,10 @@ preflight_flash 1
 
 日期：
 板子序列号：
-固件提交：
+烧录固件提交：
+
+单次 4 KB 擦除耗时：____ ms
+单次 20 B 写入耗时：____ ms
 ```
 
 ## 结论
