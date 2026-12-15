@@ -304,6 +304,10 @@ static void test_result_handoff(void)
     /* 只交付一次。 */
     CHECK_EQ(focus_model_take_result(&m, &actual), FOCUS_RESULT_NONE);
 
+    /* 确认后 READY 首页显示完整时长（1:00），而不是停在 00:00。 */
+    CHECK_EQ((int)m.state, FOCUS_READY);
+    CHECK_EQ(focus_model_remaining_ms(&m, 80000), 60000u);
+
     /* 确认后回到 READY，连点 CONFIRM 不再产生记录。 */
     CHECK_EQ((int)m.state, FOCUS_READY);
     CHECK_EQ(focus_model_apply(&m, FOCUS_CMD_CONFIRM, 70001), FOCUS_ERR_BUSY);
@@ -318,6 +322,10 @@ static void test_result_handoff(void)
     CHECK_EQ(focus_model_take_result(&m, &actual), FOCUS_RESULT_ABORT);
     CHECK_EQ(actual, 600000u);
     CHECK_EQ((int)m.state, FOCUS_READY);
+
+    /* 放弃后首页要回到整段 25:00，不能停在走了 10 分钟的位置（R-08）。 */
+    CHECK_EQ(focus_model_remaining_ms(&m, 600000), 25u * 60000u);
+    CHECK_EQ(m.accum_ms, 0u);
 
     /* 放弃后又开始新会话：结果字段必须被清空，不能串到下一次。 */
     focus_model_apply(&m, FOCUS_CMD_START, 700000);

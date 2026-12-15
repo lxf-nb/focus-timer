@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v0.3.2`（交叉编译通过，主机测试 444 项 + 界面渲染 11 个状态通过，focus 模块 text 9.8 KB / bss 8.0 KB，**尚未上板**）。
+当前版本：`v0.3.2`（交叉编译通过；主机测试 448 项 + 界面渲染 11 个状态通过；focus 模块 text 9.8 KB / bss 8.0 KB；**12-15 已烧录上板**，自动化的板端项与 P1/P2/P3 预研已跑，界面点击 11 条与 L5 待人工）。
 
 ## 这个项目要回答的三个问题
 
@@ -35,7 +35,7 @@ Windows 下用 MinGW：
 CC=/d/vscode/mingw/mingw64/bin/gcc.exe ./run_host_tests.sh
 ```
 
-预期输出：`focus_model_test` 188 项检查、`focus_store_test` 256 项检查，全部通过。
+预期输出：`focus_model_test` 192 项检查、`focus_store_test` 256 项检查，全部通过。
 
 ### 检查板端源文件能不能编过（不需要交叉工具链）
 

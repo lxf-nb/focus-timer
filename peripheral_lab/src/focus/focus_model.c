@@ -78,22 +78,25 @@ static void begin_session(focus_model_t *m, uint32_t now_ms)
 }
 
 /* 结束会话：把结果挂起，等上层 focus_model_consume() 取走写记录。
- * 模型本身不碰 flash，也不调 RTOS——记录由 focus_app 负责。 */
+ * 模型本身不碰 flash，也不调 RTOS——记录由 focus_app 负责。
+ * 结算后 accum 归零：READY 首页要显示完整计划时长（R-08「回到 READY」），
+ * 不能停在中途剩余时间；实际时长已单独放进 pending_actual_ms。 */
 static void end_session(focus_model_t *m, focus_result_t result, uint32_t now_ms)
 {
     m->pending_result = result;
     m->pending_actual_ms = focus_model_elapsed_ms(m, now_ms);
-    m->accum_ms = m->pending_actual_ms;
+    m->accum_ms = 0;
     m->state = FOCUS_READY;
 }
 
 /* DONE 状态的结算：实际时长就是计划时长，不按 now 算——
- * 用户可能盯着「时间到」的界面发呆十分钟再点确认，那十分钟不该记进去。 */
+ * 用户可能盯着「时间到」的界面发呆十分钟再点确认，那十分钟不该记进去。
+ * 确认后同样清 accum，READY 恢复显示完整时长。 */
 static void end_done_session(focus_model_t *m)
 {
     m->pending_result = FOCUS_RESULT_DONE;
     m->pending_actual_ms = m->planned_ms;
-    m->accum_ms = m->planned_ms;
+    m->accum_ms = 0;
     m->state = FOCUS_READY;
 }
 
