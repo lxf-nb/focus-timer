@@ -1,6 +1,6 @@
 # 预研 P3 · 音频通路与阻塞行为
 
-> 状态：**待上板执行**
+> 状态：**已完成（2026-12-15）：通路/听感/播放中操作三项通过，未观察到阻塞；拔喇叭场景未测**
 > 目的：确认 `audio_write()` 在喇叭不通时会不会永久阻塞，以及提示音线程的收尾时序对不对。
 > 这条决定「到时提示音会不会把 UI 卡住」。
 
@@ -81,8 +81,10 @@
   板端日志：audio_open type=4 → audio_client_start → speaker OPEN → PA unmute →
   audio_close → audio_close done；全程无 [focus] 开头的错误
   主机侧计时：发送 → `available=1` 约 1.5 s，→ `audio_close done` 约 2.5 s（与 550 ms 音 + 750 ms 收尾相符）
-测试 2（播时点屏幕）：未测（需手指操作）
-测试 3（喇叭缺失，3 秒内恢复，available 应为 0）：未测（需拔喇叭）
+测试 2（播时点屏幕）：**通过** —— 用户在播放中按 START：按钮**即时**变 PAUSE、计时开始走；
+  提示音**当场停止**，没有「放完才停」。说明 `play_one` 没有占住 UI 线程
+测试 3（喇叭缺失，3 秒内恢复，available 应为 0）：**未测**（需拔喇叭，属硬件操作，本次未做；
+  它只用于验证「写超时保护」这一备选是否必要，不影响当前交付）
 
 第二次复跑（17:48，给用户听感确认用）：
   [preflight] available=1；板端 `audio_close` 84,937 ms → `audio_close done` 86,469 ms，
@@ -97,11 +99,14 @@ focus_chime_end() 耗时：未测（命令未打印；close 完成在 2.5 s 内�
 两次复跑都在 3 s 内 close，**没有「写超时」的证据，因此没有加那层 tick 超时保护**——
 除非拔喇叭那一试证明了问题，否则加保护只会掩盖真正的错误。
 
-原始抓包：[docs/evidence/P3-chime.log](evidence/P3-chime.log)、[P3-chime-listen.log](evidence/P3-chime-listen.log)
+原始抓包：[docs/evidence/P3-chime.log](evidence/P3-chime.log)、[P3-chime-listen.log](evidence/P3-chime-listen.log)、
+[P3-chime-listen2.log](evidence/P3-chime-listen2.log)、[P3-chime-listen3.log](evidence/P3-chime-listen3.log)、
+[P3-chime-during-ui.log](evidence/P3-chime-during-ui.log)
 
 ## 结论
 
-- [ ] 三项全通过，线程模型不变 —— 通路已过，听感/并发/拔喇叭待人工
-- [ ] 需要给 `audio_write` 加超时保护 —— 本次**没有**观察到阻塞证据，暂不改
+- [x] 通路 + 听感 + 播放中操作三项通过 —— 线程模型不变（`available=1`、人耳确认三声上行且干净、播放中 UI 即时响应、声音当场停）
+- [x] 不需要给 `audio_write` 加超时保护 —— 五次播放均在 3 s 内 close，**没有**阻塞证据；加保护会掩盖真正的错误
+- [ ] 拔喇叭缺失场景（测试 3）—— 未做，见上方说明。**留作已知空缺，不假装测过**。
 
 签名：项目作者（1 人独立完成）  日期：2026-12-15
