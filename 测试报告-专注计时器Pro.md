@@ -248,7 +248,7 @@ arm-none-eabi-size *.o
 ## 6. L4 板端测试（**部分执行**：2026-12-15 上板）
 
 **已解除阻塞**：2026-12-15 接上开发板（黄山派 SF32LB52，CH340 → `COM7`，1000000 8N1），
-烧录 `e6b7c7a` 后用 `preflight_flash` / `focus_selftest` / `free` 跑了**不需要人手**的条目：
+烧录 `24c390c` 后用 `preflight_flash` / `focus_selftest` / `free` 跑了**不需要人手**的条目：
 
 - 预研三项：P2 通过；P1 读通路 + 断电 10 分钟复测完成（结论：不保持，降级已生效）；P3 通路 + 听感 + 播放中操作通过（拔喇叭场景未测）
 - L4：T-19 完成；`focus_selftest store` 落盘读取通路已通
@@ -265,7 +265,7 @@ arm-none-eabi-size *.o
 | T-03 | R-03 | 已选 25 分钟 | START | RUNNING，`25:00` 起递减，按钮变 PAUSE | 未执行 |
 | T-04 | R-04 | RUNNING | PAUSE 10 秒 → RESUME | 暂停不动；继续后从原值走、不跳变 | 未执行 |
 | T-06 | R-06 | READY 调 1 分钟，START | 等到 0 | DONE（`TIME UP`/`00:00`）、响提示音、`CONFIRM` + `REPLAY SOUND`；重响可再放一次 | 未执行 |
-| T-07 | R-06 | 音频通路被占用/无喇叭 | 同上，等到点 | 仍进 DONE 并显示 `TIME UP`，无声音，串口有错误码 | 未执行 |
+| T-07 | R-06 | 串口执行 `focus_selftest chimefail`（注入一次 codec 打开失败） | READY 调 1 分钟 → START → 等到点 | 仍进 DONE 并显示 `TIME UP`，无声音，串口有 `injected open failure` | 未执行 |
 | T-08 | R-07 | DONE | CONFIRM | 回 READY 且倒计时恢复所选时长；汇总 +1；RECORDS 多一条 `DONE` | 未执行 |
 | T-09 | R-08 | RUNNING | GIVE UP → KEEP GOING；再 GIVE UP → GIVE UP | NO 后按原节奏继续；YES 后回 READY、恢复整段、不计完成但记 `GIVE UP` | 未执行 |
 | T-10 | R-09 | DONE 未确认 | 连点原 START 位置 10 次 | 无响应、不重启、不重复记 | 未执行 |
