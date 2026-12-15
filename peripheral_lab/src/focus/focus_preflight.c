@@ -177,7 +177,7 @@ MSH_CMD_EXPORT_ALIAS(cmd_preflight_flash, preflight_flash,
 static int cmd_focus_selftest(int argc, char **argv)
 {
     if (argc < 2) {
-        rt_kprintf("usage: focus_selftest <chime|abort|rtc|store>\n");
+        rt_kprintf("usage: focus_selftest <chime|abort|chimefail|rtc|store>\n");
         return -1;
     }
 
@@ -194,6 +194,12 @@ static int cmd_focus_selftest(int argc, char **argv)
         /* 等它播完（DONE 是 3×150ms + 2×50ms ≈ 550ms，留足余量） */
         rt_thread_mdelay(1200);
         rt_kprintf(PF_TAG "available=%d\n", focus_chime_available());
+        return 0;
+    }
+
+    if (strcmp(what, "chimefail") == 0) {
+        focus_chime_inject_failure();
+        rt_kprintf(PF_TAG "armed: 下一次提示音注入 audio_open2 失败（T-07）\n");
         return 0;
     }
 

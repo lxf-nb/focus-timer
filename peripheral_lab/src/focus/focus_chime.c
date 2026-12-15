@@ -43,6 +43,7 @@ static uint8_t s_stack[CHIME_THREAD_STACK];
 
 static bool s_initialized;
 static bool s_available = true;
+static bool s_inject_fail;      /* 测试注入：压一次「打不开 codec」的降级 */
 static bool s_running;          /* 线程是否在播 */
 static uint32_t s_generation;   /* 每次请求 +1 */
 static int s_pending = -1;      /* 待播的 focus_chime_t，-1 表示无 */
@@ -187,6 +188,13 @@ static void play_one(focus_chime_t kind, uint32_t token)
         return;
     }
 
+    if (s_inject_fail) {
+        s_inject_fail = false;
+        s_available = false;
+        rt_kprintf("[focus] chime: injected open failure (T-07)\n");
+        return;
+    }
+
     audio_parameter_t param = { 0 };
     param.write_samplerate = CHIME_SAMPLE_RATE;
     param.write_channnel_num = 1;
@@ -323,6 +331,11 @@ void focus_chime_stop(void)
 bool focus_chime_available(void)
 {
     return s_initialized && s_available;
+}
+
+void focus_chime_inject_failure(void)
+{
+    s_inject_fail = true;
 }
 
 void focus_chime_end(void)

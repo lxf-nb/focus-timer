@@ -36,4 +36,7 @@ void focus_chime_end(void);
 /* 音频是否可用（codec 打开失败时为 false）。 */
 bool focus_chime_available(void);
 
+/* 测试用：让下一次播放强制走「codec 打不开」的降级分支（T-07），只生效一次。 */
+void focus_chime_inject_failure(void);
+
 #endif /* FOCUS_CHIME_H */
