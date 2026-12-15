@@ -53,10 +53,10 @@
 
 | 项 | 期望 | 实测 |
 | --- | --- | --- |
-| 正常播放 | 三声上行，无爆音 | ___ |
-| 播期间点屏幕 | 有反馈，不卡 | ___ |
-| 喇叭缺失 | 3 秒内恢复，不阻塞 | ___ |
-| `focus_chime_end()` 耗时 | < 1 秒 | ___ |
+| 正常播放 | 三声上行，无爆音 | **通路通过**：`audio_open` → `available=1`，无 `[focus]` 错误；听感待作者确认（1 人做，无法边听边记） |
+| 播期间点屏幕 | 有反馈，不卡 | 未测（需手指在屏幕上点） |
+| 喇叭缺失 | 3 秒内恢复，不阻塞 | 未测（需拔喇叭或把音量设 0） |
+| `focus_chime_end()` 耗时 | < 1 秒 | 未测（命令里没有计时打印；从日志看 `audio_close` 完成后才会走 `end()`） |
 
 ## 如果发现阻塞
 
@@ -71,20 +71,31 @@
 ## 实测记录
 
 ```
-日期：
-板子序列号：
-烧录固件提交：
+日期：2026-12-15
+板子序列号：MAC 5C:FD:52:80:06:55（BLE 名 SiFli-Lab-800655）
+烧录固件提交：3d5353f（构建号 3d5353f2）
 
 测试 1（正常播，focus_selftest chime，末尾 available 应为 1）：
-测试 2（播时点屏幕）：
-测试 3（喇叭缺失，3 秒内恢复，available 应为 0）：
+  [preflight] 播放 chime 提示音...
+  [preflight] available=1
+  板端日志：audio_open type=4 → audio_client_start → speaker OPEN → PA unmute →
+  audio_close → audio_close done；全程无 [focus] 开头的错误
+  主机侧计时：发送 → `available=1` 约 1.5 s，→ `audio_close done` 约 2.5 s（与 550 ms 音 + 750 ms 收尾相符）
+测试 2（播时点屏幕）：未测（需手指操作）
+测试 3（喇叭缺失，3 秒内恢复，available 应为 0）：未测（需拔喇叭）
 
-focus_chime_end() 耗时：____ ms
+focus_chime_end() 耗时：未测（命令未打印；close 完成在 2.5 s 内）
 ```
+
+**结论怎么下**：`available=1` 只证明「送音线程跑完且没放弃」，**不等于喇叭真的响了**。
+所以这一项只能算「通路通过」，听感必须人耳确认；`available=1` 也说明
+`audio_write` 没有永久阻塞的迹象（否则 `play_one` 会卡住、命令等不到 `available` 打印）。
+
+原始抓包：[docs/evidence/P3-chime.log](evidence/P3-chime.log)
 
 ## 结论
 
-- [ ] 三项全通过，线程模型不变
-- [ ] 需要给 `audio_write` 加超时保护
+- [ ] 三项全通过，线程模型不变 —— 通路已过，听感/并发/拔喇叭待人工
+- [ ] 需要给 `audio_write` 加超时保护 —— 本次**没有**观察到阻塞证据，暂不改
 
-签名：________  日期：________
+签名：项目作者（1 人独立完成）  日期：2026-12-15

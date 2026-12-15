@@ -50,6 +50,14 @@ fi
 # 2. 让 Python 默认用 UTF-8 —— 这是中文路径能编过的关键
 export PYTHONUTF8=1
 
+# 3. export.sh 会把 PATH 改写成 Windows 形式（C:\...），MSYS bash 只有在 PATH
+#    全是 POSIX 形式时才会自动转换。混合形式会导致 tail/ls/scons 全部找不到。
+#    解法：先把 PATH 换成纯 POSIX 拿到 cygpath，再把原 PATH 整体转成 /c/... 形式。
+_saved_path="$PATH"
+export PATH="/usr/bin:/bin"
+export PATH="/usr/bin:/bin:$(cygpath -p -u "$_saved_path")"
+unset _saved_path
+
 cd "$PROJ" || exit 1
 
 if [ "${1:-}" = "clean" ]; then
