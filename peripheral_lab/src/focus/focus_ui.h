@@ -22,6 +22,9 @@ void focus_ui_create(void);
 /* 显示/隐藏整个专注模块（用于从主界面进入和返回）。 */
 void focus_ui_show(bool show);
 
+/* 显示/隐藏记录页（首页右上角按钮或左滑进入，返回键或右滑退出）。 */
+void focus_ui_show_records(bool show);
+
 /* 销毁（退出时）。 */
 void focus_ui_destroy(void);
 

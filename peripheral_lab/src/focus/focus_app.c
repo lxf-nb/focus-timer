@@ -95,6 +95,26 @@ static void refresh_view_locked(void)
     s_view.planned_min = s_model.planned_min;
     s_view.record_count = s_store.count;
 
+    /* 最近 8 条，最新的放 [0]。只拷 8 条，UI 不做任何遍历计算。 */
+    uint8_t n = 0;
+    if (s_store_ok) {
+        uint32_t total = s_store.count;
+        if (total > FOCUS_VIEW_REC_MAX) {
+            total = FOCUS_VIEW_REC_MAX;
+        }
+        for (uint32_t i = 0; i < total; i++) {
+            const focus_rec_t *r = &s_store.rec[s_store.count - 1 - i];
+            focus_view_rec_t *d = &s_view.recs[i];
+            d->seq = r->seq;
+            d->ts = r->ts;
+            d->planned_s = r->planned_s;
+            d->actual_s = r->actual_s;
+            d->result = r->result;
+        }
+        n = (uint8_t)total;
+    }
+    s_view.rec_count = n;
+
     uint32_t unix_now = read_unix_time();
     s_view.rtc_ok = s_rtc_ok;
     s_view.now_unix = unix_now;

@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v0.3.2`（交叉编译通过；主机测试 448 项 + 界面渲染 11 个状态通过；focus 模块 text 9.8 KB / bss 8.0 KB；**12-15 已烧录上板**，自动化的板端项与 P1/P2/P3 预研已跑，界面点击 11 条与 L5 待人工）。
+当前版本：`v0.3.2`（交叉编译通过；主机测试 448 项 + 界面渲染 13 张（含记录页）通过；focus 模块 text 10.6 KB / bss 8.3 KB；**12-15 已烧录上板**，自动化的板端项与 P1/P2/P3 预研已跑，界面点击 11 条与 L5 待人工）。
 
 ## 这个项目要回答的三个问题
 
@@ -111,7 +111,7 @@ peripheral_lab/src/focus/
 peripheral_lab/tests/
   focus_model_test.c      状态机穷举 45 组 + 时间账本 + 格式化
   focus_store_test.c      断电注入 + 环形覆盖 + CRC + 跨日汇总
-  focus_ui_test.c         主机渲染 11 个界面状态 + 越界断言
+  focus_ui_test.c         主机渲染 13 张（含记录页）+ 越界断言
   run_host_tests.sh       一条命令跑完上面两个逻辑测试
   run_focus_ui.sh         主机渲染界面，输出 PPM 预览
   check_board_sources.sh  板端源文件的语法/类型检查（用 sdk_stub）

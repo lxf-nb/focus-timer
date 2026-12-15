@@ -242,6 +242,24 @@ int main(void)
     view.minutes_today = 0;
     show_state(FOCUS_READY, "focus-no-rtc.ppm");
 
+    puts("[12] 记录页：首页点 RECORDS");
+    view.rec_count = 4;
+    for (int i = 0; i < 4; i++) {
+        view.recs[i].ts = 1734000000u + (uint32_t)i * 3600u;
+        view.recs[i].planned_s = 1500;
+        view.recs[i].actual_s = (uint16_t)(1500 - i * 60);
+        view.recs[i].result = (i == 3) ? FOCUS_REC_ABORT : FOCUS_REC_DONE;
+    }
+    click_text("RECORDS");
+    screenshot("focus-records.ppm");
+    assert(find_text(lv_screen_active(), "BACK") != NULL);
+    assert(find_text(lv_screen_active(), "25min / 25min") != NULL);
+    assert(find_text(lv_screen_active(), "GIVE UP") != NULL);
+
+    puts("[13] 记录页点 BACK 回首页");
+    click_text("BACK");
+    screenshot("focus-ready-back.ppm");
+
     focus_ui_destroy();
     puts("全部界面用例通过");
     return 0;

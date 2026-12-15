@@ -28,6 +28,17 @@
 #include "focus_model.h"
 #include "focus_store.h"
 
+/* 界面上最多显示最近 8 条记录（存储里保留 32 条）。 */
+#define FOCUS_VIEW_REC_MAX   8
+
+typedef struct {
+    uint32_t seq;
+    uint32_t ts;         /* 结束时刻 Unix 时间；0 表示当时 RTC 不可用 */
+    uint16_t planned_s;
+    uint16_t actual_s;
+    uint8_t  result;     /* focus_rec_result_t */
+} focus_view_rec_t;
+
 /* 一份给 UI 读的只读快照。UI 每帧复制一次，不做任何计算。 */
 typedef struct {
     focus_state_t state;
@@ -40,6 +51,9 @@ typedef struct {
     uint32_t record_count;
     bool     rtc_ok;        /* RTC 读到的时间是否可信 */
     uint32_t now_unix;      /* 当前 Unix 时间；rtc_ok 为 false 时是 0 */
+    /* 最近 8 条记录，最新的在 [0]（界面直接按顺序画）。 */
+    focus_view_rec_t recs[FOCUS_VIEW_REC_MAX];
+    uint8_t  rec_count;
 } focus_view_t;
 
 /* 启动：初始化模型、打开存储、起工作线程与提示音线程。

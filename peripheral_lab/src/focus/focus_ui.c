@@ -43,13 +43,19 @@ static lv_obj_t *s_btn_sub;       /* 放弃 / 再响一次 */
 static lv_obj_t *s_btn_sub_lbl;
 static lv_obj_t *s_btn_minus;
 static lv_obj_t *s_btn_plus;
+static lv_obj_t *s_btn_log;       /* 首页右上角「记录」入口 */
 static lv_obj_t *s_mask;          /* 放弃确认遮罩 */
 static lv_obj_t *s_mask_lbl;
+static lv_obj_t *s_rec;           /* 记录页整屏 */
+static lv_obj_t *s_rec_rows;      /* 记录行容器（可滚动） */
+static lv_obj_t *s_rec_today;     /* 记录页副标题 */
 static lv_timer_t *s_timer;
 
 static focus_view_t s_last;
 static focus_state_t s_last_state = FOCUS_STATE_COUNT;
 static bool s_dirty = true;
+
+static void refresh(lv_timer_t *timer);
 
 /* ---------------------------------------------------------------- 小工具 */
 
@@ -172,6 +178,106 @@ static void on_plus(lv_event_t *e)
         focus_app_set_minutes((uint8_t)(s_last.planned_min + 1));
     }
     s_dirty = true;
+}
+
+/* ------------------------------------------------------------ 记录页 */
+
+static void fmt_hhmm(uint32_t ts, char *buf, unsigned cap)
+{
+    if (ts == 0) {
+        snprintf(buf, cap, "--:--");
+        return;
+    }
+    uint32_t sec = ts % 86400u;
+    snprintf(buf, cap, "%02u:%02u", (unsigned)(sec / 3600u),
+             (unsigned)((sec / 60u) % 60u));
+}
+
+/* 按快照重建记录行。只在打开记录页时调用，不参与每帧刷新。 */
+static void build_records(void)
+{
+    if (s_rec_rows == NULL) {
+        return;
+    }
+    lv_obj_clean(s_rec_rows);
+
+    if (s_last.rec_count == 0) {
+        lv_obj_t *empty = label(s_rec_rows, "no sessions yet",
+                                &lv_font_montserrat_14, C_MUTED);
+        lv_obj_set_pos(empty, 28, 20);
+        return;
+    }
+
+    for (uint8_t i = 0; i < s_last.rec_count; i++) {
+        const focus_view_rec_t *r = &s_last.recs[i];
+        lv_obj_t *row = box(s_rec_rows, 334, 32, C_PANEL, 8);
+        lv_obj_set_pos(row, 28, 4 + i * 36);
+
+        char tbuf[8];
+        fmt_hhmm(r->ts, tbuf, sizeof(tbuf));
+        lv_obj_t *t = label(row, tbuf, &lv_font_montserrat_12, C_MUTED);
+        lv_obj_set_pos(t, 10, 9);
+
+        char dbuf[24];
+        snprintf(dbuf, sizeof(dbuf), "%umin / %umin",
+                 (unsigned)(r->planned_s / 60u), (unsigned)(r->actual_s / 60u));
+        lv_obj_t *d = label(row, dbuf, &lv_font_montserrat_12, C_TEXT);
+        lv_obj_set_pos(d, 84, 9);
+
+        bool done = (r->result == FOCUS_REC_DONE);
+        lv_obj_t *res = label(row, done ? "DONE" : "GIVE UP",
+                              &lv_font_montserrat_12, done ? C_GREEN : C_RED);
+        lv_obj_set_pos(res, 244, 9);
+    }
+}
+
+void focus_ui_show_records(bool show)
+{
+    if (s_rec == NULL) {
+        return;
+    }
+    if (show) {
+        /* 用最新快照重建，然后盖到最上层。计时器在底下继续跑。 */
+        focus_app_snapshot(&s_last);
+        char line[64];
+        snprintf(line, sizeof(line), "today %u done  |  %u min",
+                 (unsigned)s_last.done_today, (unsigned)s_last.minutes_today);
+        set_text(s_rec_today, line);
+        build_records();
+        lv_obj_remove_flag(s_rec, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_move_foreground(s_rec);
+    } else {
+        lv_obj_add_flag(s_rec, LV_OBJ_FLAG_HIDDEN);
+        s_dirty = true;
+        refresh(NULL);
+    }
+}
+
+static void on_log(lv_event_t *e)
+{
+    (void)e;
+    focus_ui_show_records(true);
+}
+
+static void on_rec_back(lv_event_t *e)
+{
+    (void)e;
+    focus_ui_show_records(false);
+}
+
+/* 首页左滑进记录页，记录页右滑回首页。按钮是主路径，手势是补充。 */
+static void on_gesture(lv_event_t *e)
+{
+    lv_obj_t *t = lv_event_get_target(e);
+    lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+
+    if (t == s_rec) {
+        if (dir == LV_DIR_RIGHT) {
+            focus_ui_show_records(false);
+        }
+    } else if (dir == LV_DIR_LEFT) {
+        focus_ui_show_records(true);
+    }
 }
 
 /* ---------------------------------------------------------------- 刷新 */
@@ -342,6 +448,37 @@ void focus_ui_create(void)
     lv_obj_t *no = button(s_mask, "KEEP GOING", 160, 56, C_GREEN, on_mask_no);
     lv_obj_set_pos(no, 195, 240);
 
+    /* 右上角记录入口。放 96x26 的小按钮，不占计时区。 */
+    s_btn_log = button(s_root, "RECORDS", 96, 26, C_PANEL, on_log);
+    lv_obj_set_pos(s_btn_log, 266, 24);
+    lv_obj_set_style_text_font(lv_obj_get_child(s_btn_log, 0),
+                               &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(lv_obj_get_child(s_btn_log, 0),
+                                lv_color_hex(C_MUTED), 0);
+
+    /* 记录页：整屏盖住计时页，返回键或右滑关闭。 */
+    s_rec = box(s_root, 390, 450, C_BG, 0);
+    lv_obj_set_pos(s_rec, 0, 0);
+    lv_obj_add_flag(s_rec, LV_OBJ_FLAG_HIDDEN);
+
+    lv_obj_t *rec_title = label(s_rec, "RECORDS", &lv_font_montserrat_18, C_GREEN);
+    lv_obj_set_pos(rec_title, 28, 26);
+    s_rec_today = label(s_rec, "", &lv_font_montserrat_12, C_MUTED);
+    lv_obj_set_pos(s_rec_today, 28, 58);
+
+    s_rec_rows = box(s_rec, 390, 286, C_BG, 0);
+    lv_obj_set_pos(s_rec_rows, 0, 88);
+    lv_obj_add_flag(s_rec_rows, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t *back = button(s_rec, "BACK", 240, 44, C_PANEL, on_rec_back);
+    lv_obj_set_pos(back, 75, 388);
+
+    /* 手势：首页左滑 → 记录页；记录页右滑 → 首页。 */
+    lv_obj_add_flag(s_rec, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(s_root, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_root, on_gesture, LV_EVENT_GESTURE, NULL);
+    lv_obj_add_event_cb(s_rec, on_gesture, LV_EVENT_GESTURE, NULL);
+
     /* 100 ms 刷新，和模型推进同频。 */
     s_timer = lv_timer_create(refresh, 100, NULL);
     s_dirty = true;
@@ -376,5 +513,6 @@ void focus_ui_destroy(void)
     s_time = s_state = s_hint = NULL;
     s_btn_main = s_btn_main_lbl = s_btn_sub = s_btn_sub_lbl = NULL;
     s_btn_minus = s_btn_plus = s_mask = s_mask_lbl = NULL;
+    s_btn_log = s_rec = s_rec_rows = s_rec_today = NULL;
     s_last_state = FOCUS_STATE_COUNT;
 }
