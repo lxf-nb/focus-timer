@@ -84,14 +84,20 @@
 测试 2（播时点屏幕）：未测（需手指操作）
 测试 3（喇叭缺失，3 秒内恢复，available 应为 0）：未测（需拔喇叭）
 
+第二次复跑（17:48，给用户听感确认用）：
+  [preflight] available=1；板端 `audio_close` 84,937 ms → `audio_close done` 86,469 ms，
+  用时 1.53 s，无 [focus] 错误（完整日志见下）
+
 focus_chime_end() 耗时：未测（命令未打印；close 完成在 2.5 s 内）
 ```
 
 **结论怎么下**：`available=1` 只证明「送音线程跑完且没放弃」，**不等于喇叭真的响了**。
 所以这一项只能算「通路通过」，听感必须人耳确认；`available=1` 也说明
 `audio_write` 没有永久阻塞的迹象（否则 `play_one` 会卡住、命令等不到 `available` 打印）。
+两次复跑都在 3 s 内 close，**没有「写超时」的证据，因此没有加那层 tick 超时保护**——
+除非拔喇叭那一试证明了问题，否则加保护只会掩盖真正的错误。
 
-原始抓包：[docs/evidence/P3-chime.log](evidence/P3-chime.log)
+原始抓包：[docs/evidence/P3-chime.log](evidence/P3-chime.log)、[P3-chime-listen.log](evidence/P3-chime-listen.log)
 
 ## 结论
 

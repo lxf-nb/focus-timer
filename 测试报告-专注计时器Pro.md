@@ -268,7 +268,7 @@ arm-none-eabi-size *.o
 | T-14 | R-12 | 已有 3 条 | 断电 10 秒 → 上电，重复 10 次 | 记录与汇总始终一致 | 未执行 |
 | T-16 | R-14 | RUNNING | 手势返回首页，等 2 分钟再回 | 首页状态条显示 RUNNING；回计时页剩余时间正确 | 未执行 |
 | T-19 | N-06 | 系统完成初始化（等 18 s） | `free` → `focus_show` → `free` | 新增占用 ≤ 24 KB | **板端通过**：125,336 B → 125,336 B，增量 **0 B**（页面在启动时已建，`focus_show` 只做显示）；静态 text 9,789 B / bss 8,203 B |
-| — | — | — | P1 RTC 断电保持 | 见 `docs/preflight-rtc.md` | **部分**：读通路通过（t1=946684800，t2=946684802，delta=2，WARN「时间早于 2020-01-01」→ 每次启动回到 2000-01-01 默认值）；拔电 10 分钟保持性**待复测** |
+| — | — | — | P1 RTC 断电保持 | 见 `docs/preflight-rtc.md` | **通过（结论：不保持）**：读通路 `t1=946684800`/`delta=2`；拔 USB 约 10 分钟后插回仍是 `946684800`，一秒未前进 → VBAT 不保持，降级路径（`rtc_ok=0`、`--:--`、`ts=0`）已生效 |
 | — | — | — | P2 `FS_REGION` 可擦写 | 见 `docs/preflight-flash.md` | **通过**：擦除 1 ms / 写入 20 B 1 ms，读回 `46 4F 43 55 53 50 32 00 01 12 9A 00 00 DE AD BE EF 5A A5 3C` 逐字节一致 → 路线 A 成立 |
 | — | — | — | P3 音频阻塞行为 | 见 `docs/preflight-audio.md` | **部分**：播放通路通过（`[preflight] available=1`，发送→available 约 1.5 s，2.5 s 内 close，无 `[focus]` 错误）；听感（三声上行）与「播放中点屏幕」**待人工** |
 | — | — | — | 落盘读取通路（`focus_selftest store`） | `record_count` / `done_today` / `rtc_ok` 合理 | **通过**：`record_count=0 done_today=0 abort_today=0 minutes_today=0 rtc_ok=0`，与 RTC 未设置一致 |
@@ -316,9 +316,9 @@ arm-none-eabi-size *.o
 ## 9. 已知限制（答辩要主动说）
 
 1. **无断电续计**：拔电后计时中断，恢复后提示「已中断」，不假装还在走。板上实测：`focus_selftest rtc`
-   每次启动都读到 `946684800`（2000-01-01 00:00:00，随后的 delta=2 说明时钟在走），即**没有走时电池 /
-   时间从未设置**；`focus_selftest store` 的 `rtc_ok=0` 与此一致，界面因此显示 `--:--`、记录不带绝对时间
-   （降级路径已生效）。**VBAT 拔电保持性仍需拔 USB 10 分钟复测**（见 P1）。
+   每次启动读到 `946684800`（2000-01-01）；**拔 USB 约 10 分钟再插回，读数仍是 `946684800`，一秒未前进**
+   → 板上无走时电池，VBAT 不保持。`focus_selftest store` 的 `rtc_ok=0` 与此一致，界面显示 `--:--`、
+   记录不带绝对时间——降级路径已生效，这是需求规格 §7 预先写好的方案，不是临时补丁。
 2. **无中文界面**：SDK 只带 Montserrat 字体，没有中文字库。加中文要引入字体文件，超出本次范围。
 3. **归日按 UTC**：`focus_store_today()` 用 `unix_now - (unix_now % 86400)`，不引入时区表。在东八区，每天的「今天」从早上 8 点算起。这是明确的设计取舍，不是 bug。
 4. **验证台禁用休眠**：`proj.conf` 里 `# CONFIG_BSP_USING_PM is not set`，**不可宣称低功耗**。
@@ -329,6 +329,7 @@ arm-none-eabi-size *.o
 
 ## 10. 待补
 
+- [x] P1 拔 USB 10 分钟复测（读数未前进，结论：不保持）
 - [x] P2 `preflight_flash`（板端通过，两个耗时 1 ms / 1 ms）
 - [x] T-19 运行时内存增量（板端 Δ0 B；静态 text 9,789 B / bss 8,203 B）
 - [x] `focus_selftest store` 落盘读取通路

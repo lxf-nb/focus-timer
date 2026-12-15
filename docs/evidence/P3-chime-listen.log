@@ -1,0 +1,351 @@
+[preflight] 播放 chime 提示音...
+[9440] I/audio chime: audio_open type=4 d=0 rw=1 tx cache=4096 rx cache=0
+[9474] I/audio audiosvr: audio cmd=0
+[9489] I/audio audiosvr: audio_client_start h=200538bc n=music t=4 f=1 d=0
+[9519] I/audio audiosvr: audio_device_open in d=0 busy=0 reg=1 c=0x200538bc
+[9548] I/audio audiosvr: device 0 info reg=1 busy=0:
+[9569] I/audio audiosvr: device 0 info end
+[9586] I/audio audiosvr: server first stream
+[9604] I/audio audiosvr: device 0 first stream
+[9623] I/audio audiosvr: device count tx=0 rx=0 busy=0
+[9645] I/audio audiosvr: hardware_device_open in: r=0 t=0 b=0 d=0 c=0x0x200538bc f=1
+[9678] I/audio audiosvr: audio_device_speaker_open in r=0 t=0 c=0x0x200538bc f=1 mic=0 mic_ch=0 3a=0
+[9717] I/audio audiosvr: need init tx=1 rx=0
+[9735] I/drv.audprc audiosvr: set g_eq_enable=1
+[9754] I/audio audiosvr: (tx rx): ch[1,0] rate(16000 0)
+[9781] I/audio audiosvr: set tx callback dma size=960 t=4
+[9805] I/audio audiosvr: prc_codec : sub_type=1 channel 1, samplerate 16000, bits 16
+[9839] I/audio audiosvr: speaker OUTPUTSRC channel=1 in_rate=16000 out_rate=16000
+[9872] I/audio audiosvr: speaker select=0x5050 mixer=0x5050
+[9896] I/audio audiosvr: tx[0]: sub_type 0, ch 1, samrate 16000, bits 16
+
+[9927] I/audio audiosvr: no eq init volume=-28
+[9947] I/drv.audcodec audiosvr: dac set volume: prc=0 codec=-28
+
+[9974] I/drv.audcodec audiosvr: codec dac mute set:1
+
+[9995] I/audio audiosvr: speaker START stream=0x100
+[10016] I/drv.audprc audiosvr: samplerate = 16000, select voice eq
+
+[10043] I/drv.audprc audiosvr: -----tx dma size = 960
+[10066] I/audio audiosvr: codec START stream=0x100
+[10157] I/drv.audcodec audiosvr: pll config state:1, samplerate:0 
+
+[10490] I/audio audiosvr: open PA, unmute DAC
+sifli_aw8155 to do power handle 
+sifli_aw8155_start,mode:1 42
+
+CO5300_ReadID 0x331100 
+[11489] I/co5300 lcd_task: LCD module use CO5300 IC 
+
+[11510] I/drv.lcd lcd_task: Found lcd co5300 id:331100h
+[11533] I/drv.lcd lcd_task: HW open done.
+[11550] I/drv.lcd lcd_task: [OPENING] -> [INITIALIZED]
+[11571] I/drv.lcd lcd_task: open done.
+[11701] I/drv.lcd_fb main: drv_lcd_fb_init
+[11724] I/drv.lcd_fb main: drv_lcd_fb_init done.
+[User]	(0.295, +295)	 lv_touchscreen_create: touchscreen touch opening lv_touch.c:153
+[11782] I/TOUCH main: Open
+[11798] I/TOUCH tp_init: Find touch screen driver...
+[11818] I/TOUCH tp_init: Probe 120278c9
+[11836] I/TOUCH tp_init: touch screen found driver  0x20031b78, ft6146
+[11865] I/TOUCH main: Opened.
+[User]	(0.299, +4)	 lv_touchscreen_create: touchscreen touch open success lv_touch.c:172
+[11915] I/LVGL main: [littlevgl2rtt] Welcome to the littlevgl2rtt lib.
+[13809] I/drv.audcodec audiosvr: codec dac mute set:0
+
+[13835] I/audio audiosvr: audio_device_speaker_open out
+[13857] I/audio audiosvr: hardware_device_open out: rx=0 tx=1 b=1
+[13882] I/audio audiosvr: audio_device_open out
+[13901] I/audio audiosvr: device 0 info reg=1 busy=1:
+[13923] I/audio audiosvr: running: d=0 h=200538bc name=music type=4 rw=1 device_s=0 device_u=0 prio=10
+[13962] I/audio audiosvr: device 0 info end
+[13981] I/audio audiosvr: audio_client_start out
+[14002] I/audio chime: audio_open ret=0x200538bc
+[14022] I/audio chime: private volume[4]=10
+[14637] E/drv.ft6146 tp_init: ft6146 id_H=64
+[14664] E/drv.ft6146 tp_init: ft6146 id_L=56
+[14955] I/audio ISR: server volume=10, mute=0 eq_mute=0
+[14979] I/audio ISR: not eq change volume=-28
+[14997] I/drv.audcodec ISR: dac set volume: prc=0 codec=-28
+
+[focus] 已启动，默认 25 分钟
+[lab:ble] Starting Bluetooth stack...
+[17767] D/nvds mbox: NVDS Update Addr res 6, addr 55-06-80-52-fd-5c
+[17801] I/nvds mbox: read sleep time 3500
+[53023] D/sibles_utils mbox: delay
+[53039] I/drv.lcd lcd_task: Auto turn on display.
+[53059] I/drv.lcd lcd_task: set brightness 50
+[53080] I/drv.lcd lcd_task: display on
+[53096] I/drv.lcd lcd_task: [INITIALIZED] -> [ON]
+[preflight] available=1
+msh />msh />[53288] I/sibles lab_ble: enable BLE Core. Lib ver: bt.2.0.3d25ed62
+[84937] I/audio chime: audio_close type=4 n=music h=0x200538bc
+[84971] I/audio audiosvr: audio cmd=1
+[84987] I/audio audiosvr: audio_client_stop 0x200538bc music pm_debug=0
+[85014] I/audio audiosvr: audio_device_close in d=0 busy=1 reg=1 c=0x200538bc
+[85045] I/audio audiosvr: device 0 info reg=1 busy=1:
+[85066] I/audio audiosvr: running: d=0 h=200538bc name=music type=4 rw=1 device_s=0 device_u=0 prio=10
+[85105] I/audio audiosvr: device 0 info end
+[85123] I/audio audiosvr: device count tx=1 rx=0 busy=1
+[85145] I/audio audiosvr: hardware_device_close in: d=0 r=0 t=1 b=1 f=1
+[85173] I/audio audiosvr: audio_device_speaker_close in t=1 r=0 c=0x0x200538bc f=1
+[85205] I/audio audiosvr: audio_device_speaker_close ref(t=0 r=0) deinit(t=1 r=0)
+[85237] I/audio audiosvr: close tx & pa
+sifli_aw8155_stop 
+[85594] I/drv.audcodec audiosvr: codec dac mute set:1
+
+[85617] I/drv.audcodec audiosvr: bf0_audio_stop 0x100
+
+[85639] I/drv.audcodec audiosvr: audcodec close dac
+[85660] I/drv.audcodec audiosvr: bf0_audio_stop 0x100 done
+
+[85684] I/drv.audprc audiosvr: bf0_audio_stop 0x100
+
+[85707] I/drv.audprc audiosvr: audprc close adc/dac
+[85727] I/drv.audprc audiosvr: bf0_audio_stop 0x100 done
+
+[85750] I/audio audiosvr: close device & pll, micbias=0
+PLL disable
+[85780] I/audio audiosvr: audio_device_speaker_close out
+[85802] I/audio audiosvr: hardware_device_close out: r=0 t=0 b=0
+[85827] I/audio audiosvr: running some suspend
+[85846] I/audio audiosvr: suspend empty
+[85862] I/audio audiosvr: audio_device_close out
+[85881] I/audio audiosvr: device 0 info reg=1 busy=0:
+[85902] I/audio audiosvr: device 0 info end
+[85920] I/audio audiosvr: audio_client_stop out pm=0
+[85947] I/nvds mbox: hci en 32
+[86102] I/ble_cm mbox: read_bond_infor_from_flash: 1
+[86146] D/bt_common KE_EVT2: dm_set init_gainst_data 565
+[86171] D/bt_common KE_EVT2: svc_set init_gainst_data 606
+[86205] D/bt_common KE_EVT2: [SPP_DEBUG]spp_uuid_header = 0x2006b31c,spp_uuid_list = 0x2006b31c,st = 0
+[86245] D/bt_common KE_EVT2: hfp state change new_sate 0x 0,old_state 0x 0
+[86275] D/bt_common KE_EVT2: AG state change new_sate 0x 0,old_state 0x 0
+[86309] D/bt_common KE_EVT2: hid_init
+
+[86329] D/bt_common KE_EVT2: bt_gatt_update_state from 0x 0 to 0x 0
+[86356] D/bt_common KE_EVT2: bt_dis_update_ctrl_state state 0x 0
+[86383] D/bt_common KE_EVT2: bt_l2cap_profile_init
+le p256 nvds get 0
+[86469] I/audio chime: audio_close done
+le p256 nvds get 0
+app addr nvds get 1
+[86875] I/sibles KE_EVT2: 
+BLE ready!
+
+[86895] I/btcomm KE_EVT2: Clear mask 1
+act num:0
+set cmd 0x91, stop_status:0, msg_status:1
+[86970] I/sibles KE_EVT2: status=0, start_handle=0x10
+[87013] D/BLE_GAP KE_EVT2: evt 145, ret 0
+
+[lab:ble:identity] MAC=5C:FD:52:80:06:55 name=SiFli-Lab-800655
+[lab:ble] Ready. Choose Scan or Advertise.
+[103208] D/bt_common bts: hciev_send_rd_sec_host_support_cmp sec_host_support:1,st:0
+[103663] D/bt_common bts: dm_release gap_dm_sync_reg_cfm_hdl 885
+[103692] D/bt_common bts: svc_release gap_dm_sync_reg_cfm_hdl 886
+[103720] D/bt_common bts: dm_set gap_rd_local_version_req_hdl 186
+[103746] D/bt_common bts: dm_release gap_rd_local_version_req_hdl 193
+[103776] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[103806] D/bt_common bts: dm_set gap_sm_set_default_sec_mode_req_hdl 430
+[103835] D/bt_common bts: dm_release gap_sm_set_default_sec_mode_req_hdl 431
+[103867] D/bt_common bts: dm_set gap_rd_bd_req_hdl 4781
+[103905] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[103931] D/bt_common bts: [spp_debug]inited_channel_num = 0,srv_chnl = 1
+[103960] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[103991] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[104020] D/bt_common bts: [spp_debug]inited_channel_num = 1,srv_chnl = 2
+[104065] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[104095] D/bt_common bts: dm_release gap_rd_bd_comp_hdl 4754
+[104122] I/btapp_ge bts: << Local device addreess: 5CFD:52:800655
+
+[104152] D/bt_common bts: dm_set gap_sm_set_sec_mode_req_hdl 404
+[104184] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[104210] D/bt_common bts: [spp_debug]inited_channel_num = 2,srv_chnl = 3
+[104239] D/bt_common bts: dm_release gap_dm_arrival_hdl 9461
+[104265] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[104729] D/bt_common bts: dm_release gap_sm_reg_req_hdl 649
+[104761] D/bt_common bts: dm_set gap_rd_local_version_req_hdl 186
+[104787] D/bt_common bts: dm_release gap_rd_local_version_req_hdl 193
+[104818] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[104843] D/bt_common bts: [spp_debug]inited_channel_num = 3,srv_chnl = 4
+[104873] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[104902] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[104928] D/bt_common bts: [spp_debug]inited_channel_num = 4,srv_chnl = 5
+[104957] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[104987] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105013] D/bt_common bts: [spp_debug]inited_channel_num = 5,srv_chnl = 6
+[105041] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105070] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105096] D/bt_common bts: [spp_debug]inited_channel_num = 6,srv_chnl = 7
+[105124] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105155] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105181] D/bt_common bts: [spp_debug]inited_channel_num = 7,srv_chnl = 8
+[105209] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105238] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105264] D/bt_common bts: [spp_debug]inited_channel_num = 8,srv_chnl = 9
+[105292] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105322] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105349] D/bt_common bts: hfp state change new_sate 0x 1,old_state 0x 0
+[105378] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105407] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105433] D/bt_common bts: hfp_ag_sds_reg_cfm srv_chnl 11
+[105456] D/bt_common bts: AG state change new_sate 0x 1,old_state 0x 0
+[105484] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105513] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105540] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105568] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105594] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105621] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105648] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105675] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105701] D/bt_common bts: hid_gap_l2ca_reg_cfm
+
+[105721] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105749] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105774] D/bt_common bts: hid_gap_l2ca_reg_cfm
+
+[105794] D/bt_common bts: svc_set gap_l2c_reg_req_msg_send 774
+[105821] D/bt_common bts: svc_release gap_l2c_reg_cfm_hdl 852
+[105848] D/bt_common bts: svc_set gap_rfc_reg_req_msg_send 2622
+[105878] D/bt_common bts: svc_release gap_rfc_reg_cfm_hdl 2726
+[105904] D/bt_common bts: svc_set gap_sds_reg_req_hdl 2007
+[105934] D/bt_common bts: svc_release gap_sds_reg_cfm_hdl 2082
+[105961] D/bt_common bts: svc_release gap_app_init_req_hdl 76
+[105997] I/btapp_pan bts: >> PAN enable
+
+[106014] I/btapp_pan bts: >> PAN register successful
+
+[106042] D/bt_common bts: hid_enb_req
+
+[106090] D/bt_common bts: hid_enb_req_hdl
+
+[106115] D/bt_common bts: hid_enb_req_hdl,rec_byte_num = 341
+
+[106145] D/bt_common bts: dm_set gap_set_local_name_req_hdl 3774
+[106197] D/bt_common bts: svc_set gap_sds_reg_req_hdl 2007
+[106237] D/bt_common bts: svc_release gap_sds_reg_cfm_hdl 2082
+[106264] D/bt_common bts: hid_gap_sds_reg_cfm
+
+[106302] D/bt_common bts: hid_hid_enb_cfm
+
+[106322] I/btsapp_hid bts: >> HID enabled
+
+[106345] D/btsapp_hid bts: >> URC hid open
+
+[106363] D/bt_common bts: svc_set gap_bnep_reg_req_msg_send 88
+[106425] D/bt_common bts: svc_release gap_bnep_reg_req_msg_send 97
+[106482] D/bt_common bts: svc_set gap_sds_reg_req_hdl 2007
+[106510] I/btapp_ge bts: << Write eir data success!
+
+[106534] D/bt_common bts: svc_release gap_sds_reg_cfm_hdl 2082
+[106567] D/bt_common bts: svc_set gap_l2c_conn_acpt_req_hdl 2345
+[106593] D/bt_common bts: svc_release gap_l2c_profile_st_change_setting_ext 12492
+[106625] D/bt_common bts: dm_release gap_l2c_profile_st_change_setting_ext 12493
+[106664] D/bt_common bts: svc_set gap_l2c_conn_acpt_req_hdl 2345
+[106700] D/bt_common bts: svc_release gap_l2c_profile_st_change_setting_ext 12492
+[106734] D/bt_common bts: dm_release gap_l2c_profile_st_change_setting_ext 12493
+[106777] D/bt_common bts: dm_set gap_wr_cod_req 7974
+[106809] D/bt_common bts: svc_set gap_bnep_conn_acpt_req_hdl 1016
+[106840] D/bt_common bts: dm_set gap_rd_local_version_req_hdl 186
+[106866] D/bt_common bts: dm_release gap_rd_local_version_req_hdl 193
+[106896] I/btapp_ge bts: << Local LMP version: 12
+
+[106917] I/btapp_ge bts: << Local LMP subversion: 591
+
+[106939] I/btapp_ge bts: << Local controller manufacturer name id: 2636
+
+[106969] D/bt_common bts: dm_release dm_hci_change_local_name_comp 3823
+[107004] I/btapp_ge bts: << Local device name changed!
+
+[107036] D/bt_common bts: svc_release gap_bnep_conn_acpt_cfm_msg_send 815
+[107066] D/bt_common bts: dm_release gap_bnep_profile_st_change_setting_ext 12553
+[107102] I/btapp_pan bts: >> PAN enable success
+
+[107129] D/bt_common bts: dm_release gap_sm_reg_req_hdl 649
+[107176] D/bt_common bts: dm_release gap_sm_reg_req_hdl 649
+[107217] D/bt_common bts: dm_set gap_rd_local_name_req_hdl 4713
+[107251] D/bt_common bts: dm_release gap_wr_dev_cls_comp_hdl 8041
+[107282] I/btapp_ge bts: << Class of device has been changed!
+
+[107309] D/bt_common bts: dm_release gap_sm_reg_req_hdl 649
+[107339] D/bt_common bts: svc_set gap_bnep_conn_acpt_req_hdl 1016
+[107400] D/bt_common bts: dm_set gap_rd_cod_req 8075
+[107433] D/bt_common bts: svc_release gap_bnep_conn_acpt_cfm_msg_send 815
+[107463] D/bt_common bts: dm_release gap_bnep_profile_st_change_setting_ext 12553
+[107503] D/bt_common bts: dm_release gap_rd_local_name_comp_hdl 4685
+[107532] I/NO_TAG bts: BTS2MU_GAP_RD_LOCAL_NAME_CFM
+[107553] I/btcomm bts: Clear mask 2
+[107570] I/btapp_ge bts: << Local device name: SifliDemo-55-6-80-52-fd-5c
+
+[107599] I/btapp_ge bts: service state 1
+[107615] I/btapp_ge bts: bt stack ready
+
+[107634] D/bt_common bts: dm_set gap_wr_scan_enb_req_hdl 8731
+[107690] D/bt_common bts: dm_release gap_rd_dev_cls_comp_hdl 8108
+[107726] I/btapp_ge bts: << Class of device: 0x20020300
+
+[107826] D/bt_common bts: dm_release gap_send_wr_scan_enb_comp_to_app 8657
+[107858] D/bt_common bts: dm_release gap_wr_scan_enb_gap_comp_hdl 8563
+[107888] I/btapp_ge bts: << Write scan enable success
+
+[107912] D/bt_common bts: dm_set gap_rd_scan_enb_req_hdl 8768
+[107969] D/bt_common bts: dm_release gap_rd_scan_enb_comp_hdl 8689
+[107999] I/btapp_ge bts: << Scan mode: 3
+
+[108016] I/btapp_ge bts: <<            Inquiry scan enbd.
+<<            Page scan enbd.
+
+[lab:pan:event] type=0 id=7 len=6
+[lab:pan:event] type=0 id=24 len=1
+[lab:pan:event] type=0 id=0 len=0
+[108224] I/btapp_intf lab_pan: bt_interface_set_scan_mode target_scan_mode:0 scan_mode:3 fsm:0 0 
+
+[108266] D/bt_common bts: dm_set gap_wr_scan_enb_req_hdl 8731
+[108338] I/btapp_intf lab_pan: set name 	SiFli-Lab-800655 ���W |W 
+
+[108387] D/bt_common bts: dm_release gap_send_wr_scan_enb_comp_to_app 8657
+[108417] D/bt_common bts: dm_release gap_wr_scan_enb_gap_comp_hdl 8563
+[108452] I/btapp_ge bts: << Write scan enable success
+
+[108475] D/bt_common bts: dm_set gap_set_local_name_req_hdl 3774
+[108523] D/bt_common bts: dm_set gap_rd_scan_enb_req_hdl 8768
+[lab:pan:identity] MAC=5C:FD:52:80:06:55 name=SiFli-Lab-800655
+[108614] D/bt_common bts: dm_release dm_hci_change_local_name_comp 3823
+[108664] I/btapp_ge bts: << Local device name changed!
+
+[108702] D/bt_common bts: dm_set gap_rd_local_name_req_hdl 4713
+[108730] D/bt_common bts: dm_release gap_rd_scan_enb_comp_hdl 8689
+[108762] I/btapp_ge bts: << Scan mode: 0
+
+[108779] I/btapp_ge bts: <<            No scans enbd.
+
+[lab:pan] Ready. Enable phone hotspot / Bluetooth tethering first
+[lab:pan:event] type=0 id=22 len=1
+[108875] I/btapp_ge bts: << Write eir data success!
+
+[lab:pan:scan] mode=3 (3=discoverable+connectable)
+[108949] D/bt_common bts: dm_release gap_rd_local_name_comp_hdl 4685
+[108978] I/NO_TAG bts: BTS2MU_GAP_RD_LOCAL_NAME_CFM
+[108999] I/btcomm bts: Clear mask 2
+[109014] I/btapp_ge bts: << Local device name: SiFli-Lab-800655
+
+[109040] I/btapp_ge bts: service state 2
+[109057] D/bt_common bts: dm_set gap_wr_scan_enb_req_hdl 8731
+[lab:pan:event] type=0 id=22 len=1
+[lab:pan:scan] mode=0 (3=discoverable+connectable)
+[lab:pan:event] type=0 id=24 len=1
+[109156] D/bt_common bts: dm_release gap_send_wr_scan_enb_comp_to_app 8657
+[109186] D/bt_common bts: dm_release gap_wr_scan_enb_gap_comp_hdl 8563
+[109216] I/btapp_ge bts: << Write scan enable success
+
+[109239] D/bt_common bts: dm_set gap_rd_scan_enb_req_hdl 8768
+[109292] D/bt_common bts: dm_release gap_rd_scan_enb_comp_hdl 8689
+[109321] I/btapp_ge bts: << Scan mode: 3
+
+[109338] I/btapp_ge bts: <<            Inquiry scan enbd.
+<<            Page scan enbd.
+
+[lab:pan:event] type=0 id=22 len=1
+[lab:pan:scan] mode=3 (3=discoverable+connectable)
