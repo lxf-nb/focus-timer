@@ -1,0 +1,20 @@
+# T-17 原始捕获（2026-12-16，t17_session.py 控制台原样）
+
+板子：黄山派 SF32LB52 / CH340 COM7 / 1,000,000 8N1
+固件：提交 3098ab3 / main.bin sha256 2be5873c… / 1,549,708 B（2026-12-16 11:24 构建烧录）
+脚本：peripheral_lab/tests/t17_session.py --minutes 25 --sessions 5
+
+```
+== 第 1/5 次：发 focus_cmd start 25
+  start tick=3838 rtc=0 planned_s=1500
+  done  tick=1503915 rtc=0 → Δtick=1500.077 s Δrtc=0 s 误差=+77.0 ms
+== 第 2/5 次：发 focus_cmd start 25
+  start tick=1506397 rtc=0 planned_s=1500
+  done  tick=3006415 rtc=0 → Δtick=1500.018 s Δrtc=0 s 误差=+18.0 ms
+== 第 3/5 次：发 focus_cmd start 25
+  start tick=3008882 rtc=0 planned_s=1500
+  ... SerialException: GetOverlappedResult failed (PermissionError(13)) —— CH340 掉出 USB
+```
+
+判定：前两轮 Δtick 分别为 1500.077 s / 1500.018 s，误差 +77 ms / +18 ms，
+判据 ±3000 ms，两轮均通过。第三轮因 USB 断连未完成。

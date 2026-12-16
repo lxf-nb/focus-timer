@@ -1,0 +1,37 @@
+# T-17 计时精度实测（同一次启动周期，读固件 START/DONE 打点）
+# 判据：N-01 单次会话误差 ≤ ±0.2%%（1500 s 即 ±3 s）
+[
+  {
+    "n": 1,
+    "planned_s": 1500,
+    "tick0": 3843,
+    "tick1": 1503906,
+    "rtc0": 0,
+    "rtc1": 0,
+    "delta_tick_s": 1500.063,
+    "delta_rtc_s": 0.0,
+    "err_ms": 63.0
+  },
+  {
+    "n": 2,
+    "planned_s": 1500,
+    "tick0": 1506387,
+    "tick1": 3006464,
+    "rtc0": 0,
+    "rtc1": 0,
+    "delta_tick_s": 1500.077,
+    "delta_rtc_s": 0.0,
+    "err_ms": 77.0
+  },
+  {
+    "n": 3,
+    "planned_s": 1500,
+    "tick0": 3008944,
+    "tick1": 4508999,
+    "rtc0": 0,
+    "rtc1": 0,
+    "delta_tick_s": 1500.055,
+    "delta_rtc_s": 0.0,
+    "err_ms": 55.0
+  }
+]

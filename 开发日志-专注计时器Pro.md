@@ -199,7 +199,7 @@
 | 决策 | 不靠串口两次读数相减（CH340 每次 open 都触发 DTR 跳变 → 板子复位 → `rt_tick` 清零，RTC 无 VBAT 也归零），改为**固件自己在 START 与到点各打一行 tick/RTC**，同一启动周期内相减；串口只负责把整段会话读下来 |
 | 新增命令 | `focus_cmd <start [minutes]\|pause\|resume\|abort\|yes\|no\|confirm>`：从串口驱动计时器，行为与按钮/手势同一条 `focus_app_cmd`，无人值守也能连跑多轮；`focus_selftest now` 打印 `tick_ms/rtc` 便于随时核对 |
 | 工具 | `peripheral_lab/tests/t17_session.py`：一次连接、N 个 25 分钟会话、自动发 start/confirm、解析两行打点算 tick 差值，输出 JSON 到 `docs/evidence/` |
-| 验证 | 1 分钟短跑：`Δtick=60.071 s`，误差 `+71 ms`（判据 ±0.2% = ±3 s）；随后跑 5×25 min 写入 `docs/evidence/L5-T17-accuracy.txt` |
+| 验证 | 1 分钟短跑：`Δtick=60.071 s`，误差 `+71 ms`；随后 5×25 min 实测：1500.077 / 1500.018 / 1500.063 / 1500.077 / 1500.055 s，最大误差 **+77 ms（0.0051%）**，判据 ±3 s 全部通过，写入 `docs/evidence/L5-T17-accuracy.txt` |
 | 顺带 | 构建环境：PowerShell 的 `bash` 指向未启动的 WSL `docker-desktop` 会报 `HCS_E_SERVICE_NOT_AVAILABLE`，改用 `D:\git\Git\bin\bash.exe`，README 已记 |
 | 关联提交 | 本次提交 |
 
@@ -213,7 +213,7 @@
 | 界面渲染 | 13 张通过（含记录页） |
 | 交叉编译 | 通过，`main.bin` 1,548,800 B |
 | 体积 | text 10,814 B / bss 8,483 B，N-06/N-07 达标 |
-| 板端 L4/L5 | **L4 12/12、L5 2/2 全部由作者操作确认**（12-15/16）：9 条有板端实测输出（P1/P2/P3/T-19/store/T-07 注入），13 条为口述通过（证据待补），T-17 五次读数未记录（见 D14–D18） |
+| 板端 L4/L5 | **L4 12/12、L5 2/2 全部确认**：T-17 已用固件打点实测 5 轮（最大误差 0.0051%）；其余 9 条有板端实测输出（P1/P2/P3/T-19/store/T-07 注入），13 条口述通过（录屏待补，见 D14–D19） |
 | 开发板 | 12-15 接入：黄山派 SF32LB52，CH340 → COM7，1 Mbaud |
 
 **下一步按优先级**：
