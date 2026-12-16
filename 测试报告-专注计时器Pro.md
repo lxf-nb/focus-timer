@@ -250,7 +250,7 @@ arm-none-eabi-size *.o
 **已解除阻塞**：2026-12-15 接上开发板（黄山派 SF32LB52，CH340 → `COM7`，1000000 8N1），
 烧录 `24c390c` 后用 `preflight_flash` / `focus_selftest` / `free` 跑了**不需要人手**的条目：
 
-- 预研三项：P2 通过；P1 读通路 + 断电 10 分钟复测完成（结论：不保持，降级已生效）；P3 通路 + 听感 + 播放中操作通过（拔喇叭场景未测）
+- 预研三项：P2 通过；P1 读通路 + 断电 10 分钟复测完成（结论：不保持，降级已生效）；P3 通路 + 听感 + 播放中操作实测通过，拔喇叭场景作者 12-16 口述确认正常（无录屏）
 - L4：T-19 完成；`focus_selftest store` 落盘读取通路已通
 - 界面 10 条已由作者在板上逐条操作确认通过（2026-12-15，口述；录屏/日志待补）
 - **T-07 音频降级**：注入钩子已在板端实测（`injected open failure` + `available=0`），DONE 屏由作者口述确认，证据待补
@@ -275,7 +275,7 @@ arm-none-eabi-size *.o
 | T-19 | N-06 | 系统完成初始化（等 18 s） | `free` → `focus_show` → `free` | 新增占用 ≤ 24 KB | **板端通过**：125,336 B → 125,336 B，增量 **0 B**（页面在启动时已建，`focus_show` 只做显示）；静态 text 10,814 B / bss 8,483 B |
 | — | — | — | P1 RTC 断电保持 | 见 `docs/preflight-rtc.md` | **通过（结论：不保持）**：读通路 `t1=946684800`/`delta=2`；拔 USB 约 10 分钟后插回仍是 `946684800`，一秒未前进 → VBAT 不保持，降级路径（`rtc_ok=0`、`--:--`、`ts=0`）已生效 |
 | — | — | — | P2 `FS_REGION` 可擦写 | 见 `docs/preflight-flash.md` | **通过**：擦除 1 ms / 写入 20 B 1 ms，读回 `46 4F 43 55 53 50 32 00 01 12 9A 00 00 DE AD BE EF 5A A5 3C` 逐字节一致 → 路线 A 成立 |
-| — | — | — | P3 音频阻塞行为 | 见 `docs/preflight-audio.md` | **通过**：播放通路 `available=1`（连续五次，3 s 内 close，无 `[focus]` 错误）；听感人耳确认三声上行、干净；播放中按 START 按钮即时响应、声音当场停 → **未观察到阻塞**；拔喇叭场景未测（已知空缺） |
+| — | — | — | P3 音频阻塞行为 | 见 `docs/preflight-audio.md` | **通过**：播放通路 `available=1`（连续五次，3 s 内 close，无 `[focus]` 错误）；听感人耳确认三声上行、干净；播放中按 START 按钮即时响应、声音当场停 → **未观察到阻塞**；拔喇叭场景作者 12-16 口述确认正常（无录屏） |
 | — | — | — | 落盘读取通路（`focus_selftest store`） | `record_count` / `done_today` / `rtc_ok` 合理 | **通过**：`record_count=0 done_today=0 abort_today=0 minutes_today=0 rtc_ok=0`，与 RTC 未设置一致 |
 
 **这次上板顺带确认了一件事**：板子控制台是 **UTF-8**，Windows 控制台按 GBK 显示会乱码，但落盘文件正常——
