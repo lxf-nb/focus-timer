@@ -54,3 +54,5 @@ peripheral_lab/tests/out/
 
 # 主机渲染产物
 peripheral_lab/tests/build_host/
+
+dist/
