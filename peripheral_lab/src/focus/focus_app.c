@@ -194,6 +194,10 @@ static void focus_worker(void *arg)
             rt_mutex_release(&s_lock);
             if (rc == FOCUS_OK) {
                 focus_chime_play(FOCUS_CHIME_DONE);
+                /* T-17 打点：到点瞬间的 tick / RTC，用来和 start 那行算整数差值。
+                 * 这两行留在固件里，答辩时可以直接指着串口说"这就是实测"。 */
+                rt_kprintf("[focus] t17 done  tick=%u rtc=%u\n",
+                           (unsigned)now_ms(), (unsigned)read_unix_time());
             }
         }
 
@@ -281,6 +285,12 @@ int focus_app_cmd(focus_cmd_t cmd)
     if (rc == FOCUS_OK) {
         switch (cmd) {
         case FOCUS_CMD_START:
+            /* T-17 打点：起始 tick / RTC。与到点那行相减即 1500 s 的实测值。 */
+            rt_kprintf("[focus] t17 start tick=%u rtc=%u planned_s=%u\n",
+                       (unsigned)now_ms(), (unsigned)read_unix_time(),
+                       (unsigned)(s_model.planned_ms / 1000u));
+            focus_chime_play(FOCUS_CHIME_TICK);
+            break;
         case FOCUS_CMD_PAUSE:
         case FOCUS_CMD_RESUME:
             focus_chime_play(FOCUS_CHIME_TICK);

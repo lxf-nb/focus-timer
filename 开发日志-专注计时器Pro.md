@@ -191,6 +191,20 @@
 
 ---
 
+## D19 · 2026-12-16 · 给 T-17 加板端打点，把「读不出来」变成「可脚本实测」
+
+| 项 | 内容 |
+| --- | --- |
+| 承担任务 | 补 T-17（计时精度）的实测数据源：原来只能人工盯屏，读数没法留证据 |
+| 决策 | 不靠串口两次读数相减（CH340 每次 open 都触发 DTR 跳变 → 板子复位 → `rt_tick` 清零，RTC 无 VBAT 也归零），改为**固件自己在 START 与到点各打一行 tick/RTC**，同一启动周期内相减；串口只负责把整段会话读下来 |
+| 新增命令 | `focus_cmd <start [minutes]\|pause\|resume\|abort\|yes\|no\|confirm>`：从串口驱动计时器，行为与按钮/手势同一条 `focus_app_cmd`，无人值守也能连跑多轮；`focus_selftest now` 打印 `tick_ms/rtc` 便于随时核对 |
+| 工具 | `peripheral_lab/tests/t17_session.py`：一次连接、N 个 25 分钟会话、自动发 start/confirm、解析两行打点算 tick 差值，输出 JSON 到 `docs/evidence/` |
+| 验证 | 1 分钟短跑：`Δtick=60.071 s`，误差 `+71 ms`（判据 ±0.2% = ±3 s）；随后跑 5×25 min 写入 `docs/evidence/L5-T17-accuracy.txt` |
+| 顺带 | 构建环境：PowerShell 的 `bash` 指向未启动的 WSL `docker-desktop` 会报 `HCS_E_SERVICE_NOT_AVAILABLE`，改用 `D:\git\Git\bin\bash.exe`，README 已记 |
+| 关联提交 | 本次提交 |
+
+---
+
 ## 当前状态与下一步
 
 | 项 | 状态 |

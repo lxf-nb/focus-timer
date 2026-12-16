@@ -25,6 +25,7 @@
  * 不放进 focus 工作线程，也不放进 UI。
  */
 #include <string.h>
+#include <stdlib.h>
 
 /* rtthread.h 必须排在 drv_flash.h 之前：drv_flash.h 用到 rt_err_t，
  * 而它自己并不 include rtthread.h（板端实测报 unknown type name 'rt_err_t'）。 */
@@ -169,6 +170,7 @@ MSH_CMD_EXPORT_ALIAS(cmd_preflight_flash, preflight_flash,
  *   focus_selftest abort   —— 播一次「放弃」提示音
  *   focus_selftest rtc     —— 读两次 RTC，间隔 1 秒，打印差值，测 P1 的读通路
  *   focus_selftest store   —— 往存储里塞一条假记录再读回，测落盘通路
+ *   focus_selftest now     —— 打印 rt_tick_get() 与 RTC，给 T-17 记两个时基用
  * ------------------------------------------------------------------ */
 
 #include "focus_app.h"
@@ -177,7 +179,7 @@ MSH_CMD_EXPORT_ALIAS(cmd_preflight_flash, preflight_flash,
 static int cmd_focus_selftest(int argc, char **argv)
 {
     if (argc < 2) {
-        rt_kprintf("usage: focus_selftest <chime|abort|chimefail|rtc|store>\n");
+        rt_kprintf("usage: focus_selftest <chime|abort|chimefail|rtc|store|now>\n");
         return -1;
     }
 
@@ -233,9 +235,70 @@ static int cmd_focus_selftest(int argc, char **argv)
         return 0;
     }
 
+    if (strcmp(what, "now") == 0) {
+        rt_device_t dev = rt_device_find("rtc");
+        rt_uint32_t t = 0;
+        if (dev != RT_NULL) {
+            rt_device_control(dev, RT_DEVICE_CTRL_RTC_GET_TIME, &t);
+        }
+        rt_kprintf(PF_TAG "now tick_ms=%u rtc=%u\n",
+                   (unsigned)rt_tick_get(), (unsigned)t);
+        return 0;
+    }
+
     rt_kprintf(PF_TAG "unknown subcommand: %s\n", what);
     return -1;
 }
 
 MSH_CMD_EXPORT_ALIAS(cmd_focus_selftest, focus_selftest,
-                     focus timer selftest: chime|abort|rtc|store);
+                     focus timer selftest: chime|abort|chimefail|rtc|store|now);
+
+/*
+ * focus_cmd —— 从串口驱动计时器，让 T-17 这类「要跑 25 分钟 × 若干次」的用例
+ * 不必靠手按屏幕（手按没法对齐起止时刻，也没法在无人值守时连跑）。
+ * 手势和按钮走的也是同一个 focus_app_cmd，行为完全一致。
+ *
+ *     focus_cmd start 25     # 设定 25 分钟并开始
+ *     focus_cmd pause / resume / abort / confirm
+ */
+static int cmd_focus_cmd(int argc, char **argv)
+{
+    if (argc < 2) {
+        rt_kprintf("usage: focus_cmd <start [minutes]|pause|resume|abort|confirm>\n");
+        return -1;
+    }
+
+    const char *a = argv[1];
+    int rc;
+
+    if (strcmp(a, "start") == 0) {
+        if (argc >= 3) {
+            int m = atoi(argv[2]);
+            if (m > 0 && m <= 999) {
+                focus_app_set_minutes((uint8_t)m);
+            }
+        }
+        rc = focus_app_cmd(FOCUS_CMD_START);
+    } else if (strcmp(a, "pause") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_PAUSE);
+    } else if (strcmp(a, "resume") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_RESUME);
+    } else if (strcmp(a, "abort") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_STOP);      /* 进 CONFIRM_ABORT 页 */
+    } else if (strcmp(a, "yes") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_ABORT_YES);
+    } else if (strcmp(a, "no") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_ABORT_NO);
+    } else if (strcmp(a, "confirm") == 0) {
+        rc = focus_app_cmd(FOCUS_CMD_CONFIRM);
+    } else {
+        rt_kprintf("unknown: %s\n", a);
+        return -1;
+    }
+
+    rt_kprintf(PF_TAG "focus_cmd %s rc=%d\n", a, rc);
+    return rc == 0 ? 0 : -1;
+}
+
+MSH_CMD_EXPORT_ALIAS(cmd_focus_cmd, focus_cmd,
+                     drive focus timer: start [minutes]|pause|resume|abort|confirm);

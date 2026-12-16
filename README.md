@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v1.0.0`（交叉编译通过；主机测试 448 项 + 界面渲染 13 张（含记录页）通过；focus 模块 text 10.8 KB / bss 8.3 KB；**L4 12 条、L5 2 条板端均已跑**——9 条有板端实测输出，13 条为作者口述通过、录屏/日志待补，T-17 五次读数未记录）。
+当前版本：`v1.0.1`（交叉编译通过；主机测试 448 项 + 界面渲染 13 张（含记录页）通过；focus 模块 text 10.8 KB / bss 8.5 KB；**L4 12 条、L5 2 条板端均已跑**——9 条有板端实测输出，13 条为作者口述通过、录屏/日志待补；T-17 已改用固件打点实测，读数见 `docs/evidence/L5-T17-accuracy.txt`）。
 
 ## 这个项目要回答的三个问题
 
@@ -92,6 +92,7 @@ cd peripheral_lab/tests
 | --- | --- | --- |
 | `Malformed utf-8 in 'build_*/Kconfig'` | SDK 的 `building.py:3143` 用 `open(...,'w')` 写 Kconfig 不指定编码，Windows 默认 GBK；kconfiglib 按 UTF-8 读。工作区路径含中文就必炸 | `export PYTHONUTF8=1` |
 | `sdk_env.py: error: unrecognized arguments: clean` | `source export.sh` 时 `"$@"` 继承调用脚本的位置参数 | source 前 `set --` 清空，之后恢复 |
+| `Bash/Service/CreateInstance/... HCS_E_SERVICE_NOT_AVAILABLE` | PowerShell 里的 `bash` 指向 WSL 默认发行版（本机是 `docker-desktop`），它没启动就报这个 | 用 Git 自带的 MSYS bash 跑：`& 'D:\git\Git\bin\bash.exe' peripheral_lab/tests/build_board.sh` |
 
 **烧录**：使用 SDK/CodeKit 生成的完整下载配置（含 bootloader、分区表、应用），
 不要只写单个 bin 到猜测的地址。
