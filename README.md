@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v0.3.2`（交叉编译通过；主机测试 448 项 + 界面渲染 13 张（含记录页）通过；focus 模块 text 10.6 KB / bss 8.3 KB；**12-15 已烧录上板**，自动化的板端项与 P1/P2/P3 预研已跑，界面 10 条已由作者口述通过（证据待补），剩 T-07 与 L5）。
+当前版本：`v1.0.0`（交叉编译通过；主机测试 448 项 + 界面渲染 13 张（含记录页）通过；focus 模块 text 10.8 KB / bss 8.3 KB；**L4 12 条、L5 2 条板端均已跑**——9 条有板端实测输出，13 条为作者口述通过、录屏/日志待补，T-17 五次读数未记录）。
 
 ## 这个项目要回答的三个问题
 
