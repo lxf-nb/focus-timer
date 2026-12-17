@@ -56,3 +56,6 @@ peripheral_lab/tests/out/
 peripheral_lab/tests/build_host/
 
 dist/
+
+# 答辩准备只留本地，不入库/不归档
+docs/答辩准备-*.md
