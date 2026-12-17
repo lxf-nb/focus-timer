@@ -1,0 +1,26 @@
+total memory: 234768 used memory : 24160 maximum allocated memory: 24160
+msh />msh />
+CO5300_ReadID 0x331100 
+[11511] I/co5300 lcd_task: LCD module use CO5300 IC 
+
+[11532] I/drv.lcd lcd_task: Found lcd co5300 id:331100h
+[11554] I/drv.lcd lcd_task: HW open done.
+[11571] I/drv.lcd lcd_task: [OPENING] -> [INITIALIZED]
+[11592] I/drv.lcd lcd_task: open done.
+[11721] I/drv.lcd_fb main: drv_lcd_fb_init
+[11743] I/drv.lcd_fb main: drv_lcd_fb_init done.
+[User]	(0.296, +296)	 lv_touchscreen_create: touchscreen touch opening lv_touch.c:153
+[11801] I/TOUCH main: Open
+[11817] I/TOUCH tp_init: Find touch screen driver...
+[11837] I/TOUCH tp_init: Probe 120278c9
+[11855] I/TOUCH tp_init: touch screen found driver  0x20031da8, ft6146
+[11883] I/TOUCH main: Opened.
+[User]	(0.300, +4)	 lv_touchscreen_create: touchscreen touch open success lv_touch.c:172
+[11932] I/LVGL main: [littlevgl2rtt] Welcome to the littlevgl2rtt lib.
+[focus] 已启动，默认 25 分钟
+[14659] E/drv.ft6146 tp_init: ft6146 id_H=64
+[14685] E/drv.ft6146 tp_init: ft6146 id_L=56
+[14712] I/drv.lcd lcd_task: Auto turn on display.
+[14731] I/drv.lcd lcd_task: set brightness 50
+[14751] I/drv.lcd lcd_task: display on
+[14766] I/drv.lcd lcd_task: [INITIALIZED] -> [ON]

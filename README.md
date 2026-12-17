@@ -10,7 +10,7 @@ git clone https://github.com/lxf-nb/focus-timer.git
 cd focus-timer/peripheral_lab/tests && ./run_host_tests.sh
 ```
 
-当前版本：`v1.1.0`（2026-12-17 精简工程：移除外设卡片与 BLE/PAN 示例，固件只有专注计时器一个界面；`main.bin` 969,968 B；主机测试 448 项 + 界面渲染 13 张通过；**L4 12 条、L5 2 条板端均已跑**——T-07 注入、T-17 打点读数为实测，其余为作者口述通过；T-17 读数见 `docs/evidence/L5-T17-accuracy.txt`；本版尚未上板复测）。
+当前版本：`v1.1.0`（2026-12-17 精简工程：移除外设卡片与 BLE/PAN 示例，固件只有专注计时器一个界面；`main.bin` 969,968 B；主机测试 448 项 + 界面渲染 13 张通过；**L4 12 条、L5 2 条板端均已跑**——T-07 注入、T-17 打点读数为实测，其余为作者口述通过；T-17 读数见 `docs/evidence/L5-T17-accuracy.txt`；已上板冒烟通过：开机进界面、存储自检、提示音通路、内存正常，见 `docs/evidence/*-v110.log`）。
 
 ## 这个项目要回答的三个问题
 

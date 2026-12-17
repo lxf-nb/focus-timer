@@ -1,0 +1,113 @@
+[preflight] 播放 chime 提示音...
+[9634] I/audio chime: audio_open type=4 d=0 rw=1 tx cache=4096 rx cache=0
+[9668] I/audio audiosvr: audio cmd=0
+[9683] I/audio audiosvr: audio_client_start h=2004c55c n=music t=4 f=1 d=0
+[9712] I/audio audiosvr: audio_device_open in d=0 busy=0 reg=1 c=0x2004c55c
+[9740] I/audio audiosvr: device 0 info reg=1 busy=0:
+[9761] I/audio audiosvr: device 0 info end
+[9777] I/audio audiosvr: server first stream
+[9794] I/audio audiosvr: device 0 first stream
+[9813] I/audio audiosvr: device count tx=0 rx=0 busy=0
+[9834] I/audio audiosvr: hardware_device_open in: r=0 t=0 b=0 d=0 c=0x0x2004c55c f=1
+[9867] I/audio audiosvr: audio_device_speaker_open in r=0 t=0 c=0x0x2004c55c f=1 mic=0 mic_ch=0 3a=0
+[9904] I/audio audiosvr: need init tx=1 rx=0
+[9922] I/drv.audprc audiosvr: set g_eq_enable=1
+[9941] I/audio audiosvr: (tx rx): ch[1,0] rate(16000 0)
+[9966] I/audio audiosvr: set tx callback dma size=960 t=4
+[9989] I/audio audiosvr: prc_codec : sub_type=1 channel 1, samplerate 16000, bits 16
+[10022] I/audio audiosvr: speaker OUTPUTSRC channel=1 in_rate=16000 out_rate=16000
+[10054] I/audio audiosvr: speaker select=0x5050 mixer=0x5050
+[10078] I/audio audiosvr: tx[0]: sub_type 0, ch 1, samrate 16000, bits 16
+
+[10108] I/audio audiosvr: no eq init volume=-28
+[10127] I/drv.audcodec audiosvr: dac set volume: prc=0 codec=-28
+
+[10153] I/drv.audcodec audiosvr: codec dac mute set:1
+
+[10174] I/audio audiosvr: speaker START stream=0x100
+[10195] I/drv.audprc audiosvr: samplerate = 16000, select voice eq
+
+[10221] I/drv.audprc audiosvr: -----tx dma size = 960
+[10242] I/audio audiosvr: codec START stream=0x100
+[10333] I/drv.audcodec audiosvr: pll config state:1, samplerate:0 
+
+[10685] I/audio audiosvr: open PA, unmute DAC
+sifli_aw8155 to do power handle 
+sifli_aw8155_start,mode:1 42
+
+CO5300_ReadID 0x331100 
+[11485] I/co5300 lcd_task: LCD module use CO5300 IC 
+
+[11506] I/drv.lcd lcd_task: Found lcd co5300 id:331100h
+[11528] I/drv.lcd lcd_task: HW open done.
+[11544] I/drv.lcd lcd_task: [OPENING] -> [INITIALIZED]
+[11565] I/drv.lcd lcd_task: open done.
+[11694] I/drv.lcd_fb main: drv_lcd_fb_init
+[11716] I/drv.lcd_fb main: drv_lcd_fb_init done.
+[User]	(0.296, +296)	 lv_touchscreen_create: touchscreen touch opening lv_touch.c:153
+[11774] I/TOUCH main: Open
+[11789] I/TOUCH tp_init: Find touch screen driver...
+[11810] I/TOUCH tp_init: Probe 120278c9
+[11827] I/TOUCH tp_init: touch screen found driver  0x20031da8, ft6146
+[11856] I/TOUCH main: Opened.
+[User]	(0.300, +4)	 lv_touchscreen_create: touchscreen touch open success lv_touch.c:172
+[11904] I/LVGL main: [littlevgl2rtt] Welcome to the littlevgl2rtt lib.
+[focus] 已启动，默认 25 分钟
+[14003] I/drv.audcodec audiosvr: codec dac mute set:0
+
+[14028] I/audio audiosvr: audio_device_speaker_open out
+[14049] I/audio audiosvr: hardware_device_open out: rx=0 tx=1 b=1
+[14075] I/audio audiosvr: audio_device_open out
+[14093] I/audio audiosvr: device 0 info reg=1 busy=1:
+[14114] I/audio audiosvr: running: d=0 h=2004c55c name=music type=4 rw=1 device_s=0 device_u=0 prio=10
+[14154] I/audio audiosvr: device 0 info end
+[14172] I/audio audiosvr: audio_client_start out
+[14192] I/audio chime: audio_open ret=0x2004c55c
+[14211] I/audio chime: private volume[4]=10
+[14633] E/drv.ft6146 tp_init: ft6146 id_H=64
+[14656] E/drv.ft6146 tp_init: ft6146 id_L=56
+[14684] I/drv.lcd lcd_task: Auto turn on display.
+[14704] I/drv.lcd lcd_task: set brightness 50
+[14723] I/drv.lcd lcd_task: display on
+[14738] I/drv.lcd lcd_task: [INITIALIZED] -> [ON]
+[15132] I/audio ISR: server volume=10, mute=0 eq_mute=0
+[15154] I/audio ISR: not eq change volume=-28
+[15171] I/drv.audcodec ISR: dac set volume: prc=0 codec=-28
+
+[preflight] available=1
+msh />msh />[53672] I/audio chime: audio_close type=4 n=music h=0x2004c55c
+[53700] I/audio audiosvr: audio cmd=1
+[53715] I/audio audiosvr: audio_client_stop 0x2004c55c music pm_debug=0
+[53743] I/audio audiosvr: audio_device_close in d=0 busy=1 reg=1 c=0x2004c55c
+[53772] I/audio audiosvr: device 0 info reg=1 busy=1:
+[53793] I/audio audiosvr: running: d=0 h=2004c55c name=music type=4 rw=1 device_s=0 device_u=0 prio=10
+[53831] I/audio audiosvr: device 0 info end
+[53848] I/audio audiosvr: device count tx=1 rx=0 busy=1
+[53869] I/audio audiosvr: hardware_device_close in: d=0 r=0 t=1 b=1 f=1
+[53897] I/audio audiosvr: audio_device_speaker_close in t=1 r=0 c=0x0x2004c55c f=1
+[53928] I/audio audiosvr: audio_device_speaker_close ref(t=0 r=0) deinit(t=1 r=0)
+[53959] I/audio audiosvr: close tx & pa
+sifli_aw8155_stop 
+[54329] I/drv.audcodec audiosvr: codec dac mute set:1
+
+[54351] I/drv.audcodec audiosvr: bf0_audio_stop 0x100
+
+[54373] I/drv.audcodec audiosvr: audcodec close dac
+[54394] I/drv.audcodec audiosvr: bf0_audio_stop 0x100 done
+
+[54417] I/drv.audprc audiosvr: bf0_audio_stop 0x100
+
+[54438] I/drv.audprc audiosvr: audprc close adc/dac
+[54458] I/drv.audprc audiosvr: bf0_audio_stop 0x100 done
+
+[54480] I/audio audiosvr: close device & pll, micbias=0
+PLL disable
+[54509] I/audio audiosvr: audio_device_speaker_close out
+[54530] I/audio audiosvr: hardware_device_close out: r=0 t=0 b=0
+[54555] I/audio audiosvr: running some suspend
+[54573] I/audio audiosvr: suspend empty
+[54588] I/audio audiosvr: audio_device_close out
+[54607] I/audio audiosvr: device 0 info reg=1 busy=0:
+[54627] I/audio audiosvr: device 0 info end
+[54644] I/audio audiosvr: audio_client_stop out pm=0
+[54665] I/audio chime: audio_close done

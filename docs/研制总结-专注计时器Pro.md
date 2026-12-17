@@ -285,7 +285,7 @@ SDK 只带 Montserrat 12/14/16/18/20/24/28/36，没有中文字库。加中文�
 | 测试报告 | `测试报告-专注计时器Pro.md` | v0.1 |
 | 研制总结 | 本文件 | v0.1 |
 | 开发日志 | `开发日志-专注计时器Pro.md` | 按日记录，手册 6.3 要求 |
-| 固件 | `peripheral_lab/project/build_sf32lb52-lchspi-ulp_hcpu/main.bin` | 12-15/16 已烧录上板（`3d5353f`→`3098ab3`）；最终交付版 `v1.1.0`（969,968 B）12-17 构建，未上板 |
+| 固件 | `peripheral_lab/project/build_sf32lb52-lchspi-ulp_hcpu/main.bin` | 12-15/16 已烧录上板（`3d5353f`→`3098ab3`）；最终交付版 `v1.1.0`（969,968 B）12-17 构建并于 18:40 烧录冒烟通过 |
 | 预研模板 | `peripheral_lab/docs/preflight-{flash,rtc,audio}.md` | 已按 12-15 实测填写 |
 | 构建说明 | `README.md` | 含两个环境坑的解法 |
 
