@@ -1,7 +1,7 @@
 /*
  * focus_chime.c — 到时提示音的线程实现。
  *
- * 结构直接照搬 peripheral_lab/src/lab_game_sound.c 里已经跑通过的写法，
+ * 结构沿用本工程早期阻塞式播放的写法，但改成可随时取消的流式发送，
  * 因为那套写法解决过这些具体问题（重写会重新踩一遍）：
  *
  *   1. 单槽 pending + generation

@@ -2,11 +2,11 @@
  * focus_chime.h — 到时提示音（独立线程送音，绝不阻塞 UI）。
  *
  * 为什么单独一个线程：
- *   lab_audio_play() 内部是 while (offset < samples) 的阻塞循环，
+ *   早期阻塞式播放内部是 while (offset < samples) 的循环，
  *   在 UI 线程调用会让整个界面卡住 0.5 秒以上，触摸事件全部丢失。
  *   LVGL 的刷新也会停。这是手册点名要避免的「阻塞播放」。
  *
- * 为什么不用现成的 lab_audio_play：
+ * 为什么另写一套流式发送：
  *   它按 lab_id_t 播放，且不能在播放中途取消。这里需要
  *   「用户点确认 → 立刻静音」，所以自己管一个 generation 计数。
  */

@@ -14,7 +14,7 @@ int focus_boot(void);
 void focus_shutdown(void);
 
 /* 显示/隐藏专注界面。隐藏后露出底下的 peripheral_lab 卡片，
- * 用于答辩时演示「同一个固件里既有产品界面，也有外设验证台」。 */
+ * 当前固件只有产品界面，focus_show 保留为空实现以兼容旧调用。 */
 void focus_show(bool show);
 
 #endif /* FOCUS_MAIN_H */

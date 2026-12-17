@@ -43,11 +43,8 @@ graph TB
         STORE["focus_store.c<br/>记录环形存储 + 后端接口"]
     end
 
-    subgraph BASE["基线层（peripheral_lab 已有，复用不改语义）"]
-        LABUI["lab_ui.c<br/>边缘手势 / 卡片 / 详情页"]
-        LABSND["lab_game_sound.c<br/>单槽待播 + 会话号取消<br/>（仅作为写法参考）"]
-        LABAUD["lab_audio.c<br/>audio_server 打开/写/关闭"]
-        LABIO["lab.c<br/>state_lock + 快照发布"]
+    subgraph BASE["工程层（peripheral_lab 骨架，2026-12-17 已精简）"]
+        SKEL["只保留 SDK 工程配置 + src/focus<br/>（13 张外设卡片与 BLE/PAN 示例已移除）"]
     end
 
     subgraph SYS["系统层（SDK / RT-Thread）"]
@@ -64,15 +61,13 @@ graph TB
     APP -->|"lab_publish 式快照<br/>status + revision + remaining_ms"| UI
     APP -->|"到时触发一次"| CHIME
     APP -->|"会话结束：追加一条记录"| STORE
-    CHIME --> LABAUD
+    CHIME -->|"audio_open2 / audio_write"| AUD
     CHIME -->|"播放失败 → 静音本次，不改结果"| APP
     STORE -->|"erase / program / read"| FLSH
     MODEL -->|"now_ms = rt_tick_get()"| TICK
     APP -->|"读一次日历，写记录时间戳"| RTC
     UI --> LV
     UI --> TOUCH
-    UI -.->|"复用"| LABUI
-    APP -.->|"复用锁与快照范式"| LABIO
 ```
 
 **关键接口（写清楚才叫架构图，不是框图）**

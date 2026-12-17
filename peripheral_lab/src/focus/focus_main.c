@@ -1,13 +1,10 @@
 /*
- * focus_main.c — 专注计时器入口（把模块接进 peripheral_lab 的现有骨架）。
+ * focus_main.c — 专注计时器入口（产品启动与界面生命周期）。
  *
  * 启动顺序由 main.c 决定：
- *   lab_init() → littlevgl2rtt_init("lcd") → lab_ui_create()   ← 外设卡片铺底
- *                                         → focus_boot()      ← 专注界面盖在上面
+ *   littlevgl2rtt_init("lcd") → focus_boot() → lv_timer_handler 循环
  *
- * 之所以保留 lab_ui_create()，是为了让同一个固件里既能看到产品界面，
- * 也能退回外设验证台——答辩时「这个界面是我做的，底下的外设我逐个验过」
- * 比单独一个计时器更有说服力。focus_ui 是后创建的，天然在上层。
+ * 本固件只有产品界面这一层：开机即进入专注计时器。
  */
 #include <stdbool.h>
 
