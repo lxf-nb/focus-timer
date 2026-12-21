@@ -60,7 +60,7 @@ graph TB
 | 生产者        | 消费者        | 数据     | 格式 / 单位                                                               | 更新周期           | 同步方式                        |
 | ------------- | ------------- | -------- | ------------------------------------------------------------------------- | ------------------ | ------------------------------- |
 | `focus_ui`    | `focus_app`   | 用户命令 | `enum {START, PAUSE, RESUME, STOP, CONFIRM, SET_MIN}` + `uint8_t minutes` | 事件驱动           | 直接调用（处理 O(1)，不含 I/O） |
-| `focus_app`   | `focus_ui`    | 状态快照 | `{state, revision, remaining_ms, planned_s, today_count, today_min}`      | 20 ms 或被命令触发 | 互斥锁内整份复制                |
+| `focus_app`   | `focus_ui`    | 状态快照 | `{state, revision, remaining_ms, planned_s, today_count, today_min}`      | 100 ms 或被命令触发 | 互斥锁内整份复制                |
 | `focus_app`   | `focus_chime` | 播放请求 | `uint8_t pattern`（0=三声短，1=一声长）                                   | 每次到时 1 次      | 单槽待播 + 会话号               |
 | `focus_app`   | `focus_store` | 记录     | `focus_rec_t`（16 B，见 3.2）                                             | 每次会话结束 1 次  | 同步调用（工作线程内）          |
 | `focus_store` | flash         | 扇区快照 | 4 KB / 扇区，2 个扇区                                                     | 每次记录 1 次      | 同步                            |
@@ -149,7 +149,7 @@ stateDiagram-v2
 - **误差不累积**：工作线程晚醒 300 ms，下次算出的值自动补回；线程只负责显示和发现到零。
 - **无符号减法天然处理回绕**：`(uint32_t)(now − start)` 在 49.7 天回绕点仍正确。
 - **暂停只需一次结算**：PAUSE 时 `accum += now − start`；RESUME 时 `start = now`，没有第二套标志。
-- **到时判定用上升沿**：`prev_remaining > 0 && remaining == 0` 才触发一次；否则 DONE 态每 20 ms 会重复响。
+- **到时判定用上升沿**：`prev_remaining > 0 && remaining == 0` 才触发一次；否则 DONE 态每 100 ms 会重复响。
 - 时间来源由调用方注入 `now_ms`，模型自身不调用 `rt_tick_get()`。
 
 **工作线程参数**
@@ -158,7 +158,7 @@ stateDiagram-v2
 | -------- | ----------------------- | -------------------------------------- |
 | 栈       | 3072 B                  | 只做算术 + 一次格式化 + 一次锁，无 I/O |
 | 优先级   | 20（低于 UI 主线程 19） | 界面优先；模型晚一点不影响准确性       |
-| 周期     | 20 ms                   | 显示抖动 ≤ 20 ms，到零响应快           |
+| 周期     | 100 ms                  | 与 UI 刷新同周期；显示抖动 ≤ 100 ms，到零响应 ≤ 100 ms |
 | 让出方式 | `rt_thread_mdelay`      | 不忙等                                 |
 
 ### 3.2 记录存储（第二技术点）
