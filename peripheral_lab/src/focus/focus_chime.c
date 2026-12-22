@@ -36,6 +36,11 @@
 #define CHIME_THREAD_PRIO   18
 #define CHIME_THREAD_TICK   10
 #define CHIME_DRAIN_MARGIN  200     /* ms，等声音真正放完的余量 */
+/* 「时间到」改成闹钟式重复响：同一组三声，组间隔 1.5 s，总共最多响 30 s。
+ * 用户按确认/放弃时 focus_chime_stop() 把 generation +1，循环下一拍就退出。 */
+#define CHIME_REPEAT_TOTAL_MS  30000
+#define CHIME_REPEAT_GAP_MS    1500
+#define CHIME_REPEAT_SLICE_MS  50
 
 static struct rt_mutex s_lock;
 static struct rt_thread s_thread;
@@ -277,7 +282,37 @@ static void chime_worker(void *arg)
             continue;
         }
 
-        play_one((focus_chime_t)kind, token);
+        if ((focus_chime_t)kind == FOCUS_CHIME_DONE) {
+            /* 闹钟式重复：一组三声 → 间隔 → 再一组，直到 30 s 或被打断。 */
+            uint32_t t0 = rt_tick_get();
+            while (still_current(token) && s_available) {
+                play_one(FOCUS_CHIME_DONE, token);
+                if (!still_current(token) || !s_available) {
+                    break;
+                }
+                uint32_t elapsed = rt_tick_get() - t0;
+                if (elapsed >= CHIME_REPEAT_TOTAL_MS) {
+                    break;
+                }
+                /* 组间隔分片等待，确认键按下后最多 50 ms 内退出。 */
+                uint32_t gap = CHIME_REPEAT_GAP_MS;
+                while (gap > 0) {
+                    if (!still_current(token)) {
+                        break;
+                    }
+                    if ((rt_tick_get() - t0) >= CHIME_REPEAT_TOTAL_MS) {
+                        break;
+                    }
+                    uint32_t step = (gap > CHIME_REPEAT_SLICE_MS) ? CHIME_REPEAT_SLICE_MS : gap;
+                    rt_thread_mdelay((rt_int32_t)step);
+                    gap -= step;
+                }
+            }
+            rt_kprintf("[focus] chime: done alarm stop after %u ms\n",
+                       (unsigned)(rt_tick_get() - t0));
+        } else {
+            play_one((focus_chime_t)kind, token);
+        }
 
         rt_mutex_take(&s_lock, RT_WAITING_FOREVER);
         s_running = false;

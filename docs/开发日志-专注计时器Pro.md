@@ -229,6 +229,15 @@
 | 验证 | 重新交叉编译 → 重烧 → 用户在 T-09 复看 |
 | 关联提交 | 见 `git log` 中「修复 D-09」一条 |
 
+## D23 · 2026-12-22 · R-06 改为闹钟式响铃（30 s 循环，确认即停）
+
+| 项 | 内容 |
+| --- | --- |
+| 问题 | 原实现到时只播一组三声（约 0.6 s）就停，人不在桌边容易漏听；用户要求「像闹钟一样重复，30 秒后停，按确认立即停」 |
+| 改动 | `focus_chime.c` 新增 `CHIME_REPEAT_TOTAL_MS 30000` / `CHIME_REPEAT_GAP_MS 1500` / `CHIME_REPEAT_SLICE_MS 50`；`chime_worker()` 对 `FOCUS_CHIME_DONE` 循环播放，组间 50 ms 分片等待并每片检查会话号与总时长；`abort_yes`/`confirm` 分支已有 `focus_chime_stop()`，无需改 app |
+| 验证 | Git Bash `build_board.sh`：`main.bin` 970,160 B，sha256 `90c42bb2…`；板上 `focus_selftest chime` → `[focus] chime: done alarm stop after 30051 ms`（`docs/evidence/L4-chime-alarm-30s.log`） |
+| 决策 | 循环放在音频线程内、用会话号取消，业务状态机仍是「到时只触发一次」——响铃时长不污染状态与记录 |
+
 ## AI 使用记录
 
 > 手册 6.3 的写法：「请 AI 分析 X；采纳了 Y；修正其错误 Z；用哪个测试验证」。
