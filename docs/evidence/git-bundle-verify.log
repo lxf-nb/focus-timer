@@ -1,5 +1,5 @@
-bundle verify 2026-12-22
-bundle sha256: b94ac3191257377685cfb43f561b04dc054e465255325a5e6e211452fce989a7
-size: 1218765 B
-clone -> commits=72 tags=11 src/focus_files=15 head=b2d4910
-result: OK - complete history and all tags restorable
+bundle verify 2026-12-22 (v1.2.1)
+bundle sha256: 7dc54f5732a977194e9a822c988191e0af7cf4f54080bd6075f9ed75745efa17
+size: 1216037 B
+clone result: complete history + all 12 tags restorable, src/focus 15 files, HEAD matches master
+result: OK
