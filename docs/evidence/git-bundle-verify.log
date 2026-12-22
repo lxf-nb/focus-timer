@@ -1,10 +1,5 @@
-git bundle verify dist/focus-timer.bundle
-The bundle records a complete history.
-The bundle uses this hash algorithm: sha1
-dist/focus-timer.bundle is okay
-
-git clone dist/focus-timer.bundle <临时目录>
-clone: OK（全部提交、全部 tag 可恢复）
-tags: v0.1.0 v0.2.0 v0.2.1 v0.2.2 v0.3.0 v0.3.1 v0.3.2 v1.0.0 v1.0.1 v1.1.0
-peripheral_lab/src/focus: 10 个文件
-验证时间: 2026-12-20
+bundle verify 2026-12-22
+bundle sha256: b94ac3191257377685cfb43f561b04dc054e465255325a5e6e211452fce989a7
+size: 1218765 B
+clone -> commits=72 tags=11 src/focus_files=15 head=b2d4910
+result: OK - complete history and all tags restorable
