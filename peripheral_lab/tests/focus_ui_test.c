@@ -64,7 +64,6 @@ int focus_app_set_minutes(uint8_t minutes)
     return 0;
 }
 
-void focus_app_replay_chime(void) { printf("  [replay]\n"); }
 
 /* ---------------------------------------------------------------- LVGL 主机后端 */
 
@@ -221,8 +220,12 @@ int main(void)
     view.elapsed_ms = view.planned_min * 60000u;
     show_state(FOCUS_DONE, "focus-done.ppm");
 
-    puts("[8b] DONE 状态下次按钮变成 REPLAY SOUND，点它会重播提示音");
-    click_text("REPLAY SOUND");
+    puts("[8b] DONE 状态没有次按钮（GIVE UP 隐藏），只剩 CONFIRM");
+    assert(find_text(lv_screen_active(), "REPLAY SOUND") == NULL);
+    {
+        lv_obj_t *g = find_text(lv_screen_active(), "GIVE UP");
+        assert(g == NULL || lv_obj_has_flag(lv_obj_get_parent(g), LV_OBJ_FLAG_HIDDEN));
+    }
 
     puts("[9] 点 CONFIRM 回到 READY");
     click_text("CONFIRM");

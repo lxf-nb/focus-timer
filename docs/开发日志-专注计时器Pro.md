@@ -238,6 +238,15 @@
 | 验证 | Git Bash `build_board.sh`：`main.bin` 970,160 B，sha256 `90c42bb2…`；板上 `focus_selftest chime` → `[focus] chime: done alarm stop after 30051 ms`（`docs/evidence/L4-chime-alarm-30s.log`） |
 | 决策 | 循环放在音频线程内、用会话号取消，业务状态机仍是「到时只触发一次」——响铃时长不污染状态与记录 |
 
+## D24 · 2026-12-22 · 删除 DONE 屏的 `REPLAY SOUND` 次按钮
+
+| 项 | 内容 |
+| --- | --- |
+| 问题 | 用户反馈 DONE 屏的 `REPLAY SOUND` 按钮「没用」。复查：该入口只在 DONE 状态有效，实测点按没有可感知效果，且 DONE 屏真正需要的操作只有 `CONFIRM` |
+| 改动 | `focus_ui.c`：DONE 状态隐藏次按钮、次按钮只保留 `GIVE UP` 语义（仅 RUNNING/PAUSED 可用）；删除 `focus_app_replay_chime()`（`focus_app.c/.h`）；`focus_ui_test.c` 的 8b 改为断言「DONE 无次按钮」 |
+| 验证 | 主机：192 + 256 断言全过、13 个界面状态渲染通过；交叉编译 `main.bin` 970,120 B / sha256 `e41045b5…`；板上烧录后 `[focus] 已启动`、LCD `[ON]` 正常 |
+| 决策 | 不做「隐藏但保留接口」，直接把死代码删掉——少一个没人用的入口，UI 和文档口径都更简单 |
+
 ## AI 使用记录
 
 > 手册 6.3 的写法：「请 AI 分析 X；采纳了 Y；修正其错误 Z；用哪个测试验证」。

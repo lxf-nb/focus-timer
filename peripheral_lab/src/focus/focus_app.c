@@ -339,11 +339,6 @@ void focus_app_snapshot(focus_view_t *out)
     rt_mutex_release(&s_lock);
 }
 
-void focus_app_replay_chime(void)
-{
-    focus_chime_play(FOCUS_CHIME_DONE);
-}
-
 void focus_app_stop(void)
 {
     if (!s_started) {

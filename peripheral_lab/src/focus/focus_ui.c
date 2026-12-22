@@ -39,7 +39,7 @@ static lv_obj_t *s_state;         /* 状态文字 */
 static lv_obj_t *s_hint;          /* 副标题 / 汇总 */
 static lv_obj_t *s_btn_main;      /* START / PAUSE / RESUME / CONFIRM */
 static lv_obj_t *s_btn_main_lbl;
-static lv_obj_t *s_btn_sub;       /* 放弃 / 再响一次 */
+static lv_obj_t *s_btn_sub;       /* 放弃（仅 RUNNING / PAUSED 可用） */
 static lv_obj_t *s_btn_sub_lbl;
 static lv_obj_t *s_btn_minus;
 static lv_obj_t *s_btn_plus;
@@ -135,16 +135,10 @@ static void on_main(lv_event_t *e)
     s_dirty = true;
 }
 
-/* 次按钮在 DONE 时变成「再响一次」：用户可能正戴着耳机没听见，
- * 或者想再确认一下提示音本身是好的。其它状态下它是「放弃」。 */
 static void on_sub(lv_event_t *e)
 {
     (void)e;
-    if (s_last.state == FOCUS_DONE) {
-        focus_app_replay_chime();
-    } else {
-        focus_app_cmd(FOCUS_CMD_STOP);
-    }
+    focus_app_cmd(FOCUS_CMD_STOP);
     s_dirty = true;
 }
 
@@ -342,15 +336,19 @@ static void refresh(lv_timer_t *timer)
         bool confirm = (v->state == FOCUS_CONFIRM_ABORT);
 
         enable(s_btn_main, ready || active || done);
-        enable(s_btn_sub, active || done);
+        enable(s_btn_sub, active);
         enable(s_btn_minus, ready && v->planned_min > FOCUS_MIN_MINUTES);
         enable(s_btn_plus, ready && v->planned_min < FOCUS_MAX_MINUTES);
 
-        /* 次按钮的语义随状态变：运行中/暂停时是「放弃」，
-         * 时间到之后是「再响一次」（用户可能没听见）。 */
-        set_text(s_btn_sub_lbl, done ? "REPLAY SOUND" : "GIVE UP");
-        lv_obj_set_style_text_color(s_btn_sub_lbl,
-                                    lv_color_hex(done ? C_TEXT : C_RED), 0);
+        /* 次按钮只有「放弃」一种语义；DONE 屏没有次操作，直接隐藏。 */
+        bool want_sub = !done;
+        if (want_sub) {
+            lv_obj_remove_flag(s_btn_sub, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(s_btn_sub, LV_OBJ_FLAG_HIDDEN);
+        }
+        set_text(s_btn_sub_lbl, "GIVE UP");
+        lv_obj_set_style_text_color(s_btn_sub_lbl, lv_color_hex(C_RED), 0);
 
         /* 主按钮颜色随状态变：可点时高亮，DONE 时用蓝色。 */
         uint32_t c = done ? C_BLUE : (active ? C_AMBER : C_GREEN);

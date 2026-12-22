@@ -225,7 +225,7 @@ arm-none-eabi-size *.o
 | 6   | 点 `GIVE UP` → 遮罩          | 遮罩盖满、底下的按钮点不到                               |
 | 7   | `KEEP GOING` 收起遮罩        | 回到 RUNNING                                             |
 | 8   | DONE                         | `00:00`、TIME UP、按钮变 CONFIRM                         |
-| 8b  | DONE 状态下点 `REPLAY SOUND` | 触发重播                                                 |
+| 8b  | DONE 状态                    | 无次按钮（`GIVE UP` 隐藏），只剩 `CONFIRM`               |
 | 9   | CONFIRM → READY              | 回待机                                                   |
 | 10  | 极值 1 分钟 / 99 分钟        | 文字不溢出                                               |
 | 11  | RTC 不可用                   | 汇总显示 0，不显示脏数据                                 |
@@ -238,7 +238,7 @@ arm-none-eabi-size *.o
 
 | #   | 缺陷                                                                 | 影响                                                           | 修复                                                                             |
 | --- | -------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1   | `focus_app_replay_chime()` 实现了但**没有任何界面入口**              | 用户没听见提示音时无法重播；需求 R-06 的「再响一次」实际不存在 | 次按钮在 DONE 状态变为 `REPLAY SOUND`（其余状态仍是 `GIVE UP`），接上 `on_sub()` |
+| 1   | `focus_app_replay_chime()` 实现了但**没有任何界面入口**              | 用户没听见提示音时无法重播                                     | 先补了 `REPLAY SOUND` 入口；实测该按钮无实际使用价值，**v1.2.1 已连同接口一起删除**，DONE 屏只留 `CONFIRM` |
 | 2   | 副标题里的 `·`（U+00B7）在 Montserrat 字体中**没有字形**，渲染成方块 | 真机上会看到乱码方块                                           | 换成 ASCII `                                                                     | `；并确认全项目没有其它非 ASCII 字符出现在界面上 |
 
 ---
@@ -263,7 +263,7 @@ arm-none-eabi-size *.o
 | T-02 | R-02 | 首页                                                           | 调到 1 与 99                                                      | 1 时 `-` 置灰；99 时 `+` 置灰                                                                    | 人工确认（2026-12-15）                                                                                                                                                                                   |
 | T-03 | R-03 | 已选 25 分钟                                                   | START                                                             | RUNNING，`25:00` 起递减，按钮变 PAUSE                                                            | 人工确认（2026-12-15）                                                                                                                                                                                   |
 | T-04 | R-04 | RUNNING                                                        | PAUSE 10 秒 → RESUME                                              | 暂停不动；继续后从原值走、不跳变                                                                 | 人工确认（2026-12-15）                                                                                                                                                                                   |
-| T-06 | R-06 | READY 调 1 分钟，START                                         | 等到 0                                                            | DONE（`TIME UP`/`00:00`）＋三声一组循环响铃，最长 30 s 自动停；按 `CONFIRM` 立即静音并回首页；30 s 后可点 `REPLAY SOUND` 再响 | 人工确认（2026-12-15 起，12-22 改闹钟式后复测：`chime: done alarm stop after 30051 ms`，见 `docs/evidence/L4-chime-alarm-30s.log`）                       |
+| T-06 | R-06 | READY 调 1 分钟，START                                         | 等到 0                                                            | DONE（`TIME UP`/`00:00`）＋三声一组循环响铃，最长 30 s 自动停；按 `CONFIRM` 立即静音并回首页（DONE 屏无次按钮） | 人工确认（2026-12-15 起，12-22 改闹钟式后复测：`chime: done alarm stop after 30051 ms`，见 `docs/evidence/L4-chime-alarm-30s.log`）                       |
 | T-07 | R-06 | 串口执行 `focus_selftest chimefail`（注入一次 codec 打开失败） | READY 调 1 分钟 → START → 等到点                                  | 仍进 DONE 并显示 `TIME UP`，无声音，串口有 `injected open failure`                               | 人工确认（2026-12-16；注入路径板端实测）                                                                                                                                                                 |
 | T-08 | R-07 | DONE                                                           | CONFIRM                                                           | 回 READY 且倒计时恢复所选时长；汇总 +1；RECORDS 多一条 `DONE`                                    | 人工确认（2026-12-15）                                                                                                                                                                                   |
 | T-09 | R-08 | RUNNING                                                        | GIVE UP → KEEP GOING；再 GIVE UP → GIVE UP                        | NO 后按原节奏继续；YES 后回 READY、恢复整段、不计完成但记 `GIVE UP`                              | 人工确认（2026-12-15）                                                                                                                                                                                   |
@@ -317,7 +317,7 @@ arm-none-eabi-size *.o
 | D-03 | L1 首轮             | 取消放弃后 elapsed 归零（弹窗时间丢失）             | 中     | 已修复                                                                            |
 | D-04 | L2 断电注入         | 扇区版本号用 seq 比较，环形覆盖后回退导致选错扇区   | **高** | 已修复                                                                            |
 | D-05 | L3 交叉编译         | `drv_flash.h` 包含顺序错误                          | 中     | 已修复                                                                            |
-| D-06 | L3 界面渲染         | `focus_app_replay_chime()` 无界面入口               | 中     | 已修复                                                                            |
+| D-06 | L3 界面渲染         | `focus_app_replay_chime()` 无界面入口               | 中     | 已修复；该按钮后续判定无用，v1.2.1 删除（DONE 屏只留 `CONFIRM`）                  |
 | D-07 | L3 界面渲染         | `·` 在 Montserrat 中无字形，显示方块                | 低     | 已修复                                                                            |
 | D-08 | L3 体积统计         | 提示音整段 PCM 缓冲 19 KB，模块 bss 26.8 KB 超 N-06 | 中     | 已修复                                                                            |
 | D-09 | L4 人工点测（T-09） | 放弃后回 READY，倒计时停在中途值而非恢复整段时长    | 中     | 已修复（`end_session`/`end_done_session` 结算后 `accum_ms` 归零；L1 补 4 条断言） |

@@ -70,7 +70,6 @@ int focus_app_set_minutes(uint8_t minutes);
 void focus_app_snapshot(focus_view_t *out);
 
 /* 请求重放最近一次提示音（「时间到」界面上再响一次）。 */
-void focus_app_replay_chime(void);
 
 /* 停止工作线程（退出/测试用）。 */
 void focus_app_stop(void);
